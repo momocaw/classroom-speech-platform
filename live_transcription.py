@@ -9,8 +9,8 @@ from PySide6.QtCore import QThread, Signal
 
 
 LOGGER = logging.getLogger(__name__)
-PREVIEW_WINDOW_SECONDS = 6
-PREVIEW_INTERVAL_SECONDS = 1.5
+PREVIEW_WINDOW_SECONDS = 12
+PREVIEW_INTERVAL_SECONDS = 1
 
 
 class LiveTranscriptionJob(QThread):

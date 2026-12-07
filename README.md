@@ -24,4 +24,8 @@ py -3.13 -m venv .venv
 & .\.venv\Scripts\python.exe .\whisper_asr.py .\your-audio.wav --language mixed
 ```
 
+实时字幕每秒提交一次更新，当前句会随新语音补全或修订，句末或明显停顿后换行。显示时机取决于模型推理速度。完成最终转写后，点击 **生成知识卡** 查看重点原文摘录和判断依据。点击卡片中的时间范围，可回听对应录音片段。同一转写版本中正文相同的摘录共享一张卡，保留各次出现的证据。
+
+知识卡采用成员 4 提供的 36 条中文标注训练重点分类基线，英语提示词用于辅助筛选。卡片当前随窗口会话使用。
+
 模型权重和课堂录音保存在本机。Whisper Small 模型及其 Apache-2.0 许可见 [模型主页](https://huggingface.co/openai/whisper-small)。

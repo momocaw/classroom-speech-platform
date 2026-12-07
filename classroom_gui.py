@@ -2,6 +2,7 @@
 
 import logging
 from pathlib import Path
+from uuid import uuid4
 
 import sounddevice as sd
 from PySide6.QtCore import QElapsedTimer, QThread, QTimer, Qt, Signal
@@ -11,6 +12,8 @@ from PySide6.QtWidgets import (
 )
 
 from audio_recorder import AudioRecorder, input_devices
+from knowledge_cards import generate_knowledge_cards
+from live_captions import LiveCaptions
 from live_transcription import LiveTranscriptionJob, PREVIEW_INTERVAL_SECONDS, PREVIEW_WINDOW_SECONDS
 
 
@@ -65,6 +68,26 @@ class TranscriptionJob(QThread):
             self.failed.emit(str(exc))
 
 
+class KnowledgeCardJob(QThread):
+    result_ready = Signal(list)
+    failed = Signal(str)
+
+    def __init__(self, transcript: dict, recording_id: str, revision_id: str, parent: QWidget):
+        super().__init__(parent)
+        self.transcript = transcript
+        self.recording_id = recording_id
+        self.revision_id = revision_id
+
+    def run(self):
+        try:
+            self.result_ready.emit(
+                generate_knowledge_cards(self.transcript, self.recording_id, self.revision_id)
+            )
+        except Exception as exc:
+            LOGGER.exception("Knowledge card generation failed")
+            self.failed.emit(str(exc))
+
+
 class ClassroomWindow(QWidget):
     def __init__(self):
         super().__init__()
@@ -74,7 +97,10 @@ class ClassroomWindow(QWidget):
         self.recorder = None
         self.audio = None
         self.job = None
-        self.preview_lines = []
+        self.recording_id = None
+        self.final_transcript = None
+        self.revision_id = None
+        self.live_captions = LiveCaptions()
         self.next_preview_frame = 0
         self.close_after_job = False
         self.elapsed = QElapsedTimer()
@@ -102,6 +128,7 @@ class ClassroomWindow(QWidget):
         self.stop = QPushButton("停止并保存", objectName="stop", clicked=self.stop_recording)
         self.open = QPushButton("打开音频", clicked=self.open_audio)
         self.transcribe = QPushButton("开始转写", clicked=self.start_transcription)
+        self.knowledge_cards = QPushButton("生成知识卡", clicked=self.start_knowledge_cards)
         self.language = QComboBox()
         self.language.setAccessibleName("转写语言")
         self.language.addItem("英语", "en")
@@ -133,6 +160,7 @@ class ClassroomWindow(QWidget):
         transcript_controls.addStretch()
         transcript_controls.addWidget(self.language)
         transcript_controls.addWidget(self.transcribe)
+        transcript_controls.addWidget(self.knowledge_cards)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 20)
@@ -155,9 +183,15 @@ class ClassroomWindow(QWidget):
         self.microphone.setEnabled(idle)
         self.language.setEnabled(idle)
         self.transcribe.setEnabled(idle and self.audio is not None)
+        self.knowledge_cards.setEnabled(
+            idle and self.final_transcript is not None and bool(self.final_transcript["segments"])
+        )
 
     def set_audio(self, path: Path):
         self.audio = path
+        self.recording_id = uuid4().hex
+        self.final_transcript = None
+        self.revision_id = None
         self.source.setText(str(path))
         self.transcript.clear()
         self.sync_buttons()
@@ -172,8 +206,8 @@ class ClassroomWindow(QWidget):
             self.status.setText(f"无法打开当前输入。请选择其他录音设备，或检查 Windows 麦克风权限。\n{exc}")
             return
         self.set_audio(self.recorder.path)
-        self.preview_lines.clear()
-        self.next_preview_frame = round(2 * self.recorder.sample_rate)
+        self.live_captions = LiveCaptions()
+        self.next_preview_frame = round(PREVIEW_INTERVAL_SECONDS * self.recorder.sample_rate)
         self.job = LiveTranscriptionJob(self.recorder.sample_rate, self.language.currentData(), self)
         self.job.preview_ready.connect(self.show_preview)
         self.job.result_ready.connect(self.show_result)
@@ -208,7 +242,8 @@ class ClassroomWindow(QWidget):
         self.clock.setText(timestamp(self.elapsed.elapsed() / 1000))
         if self.job is not None and frames >= self.next_preview_frame:
             self.job.offer(*recorder.preview_samples())
-            self.next_preview_frame = frames + round(recorder.sample_rate * PREVIEW_INTERVAL_SECONDS)
+            interval = round(recorder.sample_rate * PREVIEW_INTERVAL_SECONDS)
+            self.next_preview_frame = (frames // interval + 1) * interval
         if recorder.warning:
             self.status.setText(recorder.warning)
 
@@ -266,30 +301,16 @@ class ClassroomWindow(QWidget):
             self.status.setText(f"转写失败。\n{error}")
 
     def show_preview(self, result: dict, offset: float):
-        if self.recorder is None or not result["segments"]:
+        if self.recorder is None:
             return
-        for segment in result["segments"]:
-            start, end = offset + segment["start_s"], offset + segment["end_s"]
-            overlaps = [
-                index for index, old in enumerate(self.preview_lines)
-                if min(old["end_s"], end) - max(old["start_s"], start) > 0.08
-            ]
-            caption = {"start_s": start, "end_s": end, "text": segment["text"]}
-            if not overlaps:
-                self.preview_lines.append(caption)
-                self.preview_lines.sort(key=lambda line: line["start_s"])
-                continue
-            # A later window can extend a caption, but shorter or conflicting
-            # hypotheses should not remove words the student has already read.
-            first, last = overlaps[0], overlaps[-1]
-            previous = "".join(old["text"] for old in self.preview_lines[first:last + 1])
-            previous_words = "".join(char for char in previous.casefold() if char.isalnum())
-            new_words = "".join(char for char in segment["text"].casefold() if char.isalnum())
-            if previous_words in new_words and len(new_words) > len(previous_words):
-                caption["start_s"] = min(start, self.preview_lines[first]["start_s"])
-                caption["end_s"] = max(end, self.preview_lines[last]["end_s"])
-                self.preview_lines[first:last + 1] = [caption]
-        self.transcript.setPlainText(self.format_segments(self.preview_lines))
+        captions = self.live_captions.update(result, offset)
+        text = "\n".join(
+            f"[{timestamp(line.start_s, precise=True)} → {timestamp(line.end_s, precise=True)}]  {line.text}"
+            for line in captions
+        )
+        if self.transcript.toPlainText() == text:
+            return
+        self.transcript.setPlainText(text)
         scrollbar = self.transcript.verticalScrollBar()
         scrollbar.setValue(scrollbar.maximum())
 
@@ -304,11 +325,39 @@ class ClassroomWindow(QWidget):
         return "\n\n".join(lines)
 
     def show_result(self, result: dict):
+        self.final_transcript = result
+        self.revision_id = uuid4().hex
         self.transcript.setPlainText(
             self.format_segments(result["segments"]) or result["text"] or "未识别到语音。"
         )
         self.clock.setText(timestamp(result["duration_s"]))
         self.status.setText(f"转写完成 · {result['device'].upper()}")
+
+    def start_knowledge_cards(self):
+        self.job = KnowledgeCardJob(self.final_transcript, self.recording_id, self.revision_id, self)
+        self.job.result_ready.connect(self.show_knowledge_cards)
+        self.job.failed.connect(self.show_knowledge_card_error)
+        self.job.finished.connect(self.finish_transcription)
+        self.status.setText("正在从最终转写中提取重点…")
+        self.sync_buttons()
+        self.job.start()
+
+    def show_knowledge_cards(self, cards: list):
+        if self.close_after_job:
+            return
+        try:
+            from knowledge_card_dialog import KnowledgeCardDialog
+
+            dialog = KnowledgeCardDialog(cards, self)
+            dialog.open()
+        except Exception as exc:
+            LOGGER.exception("Could not open knowledge cards")
+            self.show_knowledge_card_error(str(exc))
+            return
+        self.status.setText(f"已生成 {len(cards)} 张知识卡")
+
+    def show_knowledge_card_error(self, error: str):
+        self.status.setText(f"无法生成或显示知识卡。\n{error}")
 
     def finish_transcription(self):
         self.job.deleteLater()

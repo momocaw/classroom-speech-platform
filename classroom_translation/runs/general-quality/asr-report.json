@@ -1,0 +1,241 @@
+{
+  "description": "One English read-aloud passage, eight speakers; three stretches of one lecture with its English captions.",
+  "accent_archive": "https://accent.gmu.edu/",
+  "accent_archive_license": "CC BY-NC-SA 4.0",
+  "asr_devices": {
+    "whisper-small": "CPU int8",
+    "whisper-turbo": "CPU int8",
+    "whisper-turbo-cuda": "RTX 4060 Laptop, CUDA FP16"
+  },
+  "demo_warm_timing": {
+    "audio_seconds": 46.58,
+    "settings": "beam=3, VAD, no carryover prompt; loading excluded",
+    "seconds": {
+      "cpu": [
+        13.857,
+        14.901
+      ],
+      "cuda": [
+        4.289,
+        2.854
+      ]
+    }
+  },
+  "items": [
+    {
+      "group": "accent_archive",
+      "id": "english1",
+      "source": "https://accent.gmu.edu/audio/english1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 21.87,
+      "whisper-small": {
+        "errors": 0,
+        "seconds": 2.91
+      },
+      "whisper-turbo": {
+        "errors": 0,
+        "seconds": 6.23
+      },
+      "whisper-turbo-cuda": {
+        "errors": 0,
+        "seconds": 1.19
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "english100",
+      "source": "https://accent.gmu.edu/audio/english100.mp3",
+      "reference_words": 69,
+      "audio_seconds": 18.72,
+      "whisper-small": {
+        "errors": 0,
+        "seconds": 2.31
+      },
+      "whisper-turbo": {
+        "errors": 3,
+        "seconds": 11.18
+      },
+      "whisper-turbo-cuda": {
+        "errors": 0,
+        "seconds": 1.46
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "hindi1",
+      "source": "https://accent.gmu.edu/audio/hindi1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 26.29,
+      "whisper-small": {
+        "errors": 4,
+        "seconds": 2.47
+      },
+      "whisper-turbo": {
+        "errors": 1,
+        "seconds": 6.28
+      },
+      "whisper-turbo-cuda": {
+        "errors": 1,
+        "seconds": 0.78
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "mandarin1",
+      "source": "https://accent.gmu.edu/audio/mandarin1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 32.11,
+      "whisper-small": {
+        "errors": 7,
+        "seconds": 3.53
+      },
+      "whisper-turbo": {
+        "errors": 5,
+        "seconds": 11.44
+      },
+      "whisper-turbo-cuda": {
+        "errors": 5,
+        "seconds": 1.3
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "arabic1",
+      "source": "https://accent.gmu.edu/audio/arabic1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 45.44,
+      "whisper-small": {
+        "errors": 4,
+        "seconds": 3.47
+      },
+      "whisper-turbo": {
+        "errors": 3,
+        "seconds": 10.9
+      },
+      "whisper-turbo-cuda": {
+        "errors": 3,
+        "seconds": 1.11
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "spanish1",
+      "source": "https://accent.gmu.edu/audio/spanish1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 33.65,
+      "whisper-small": {
+        "errors": 4,
+        "seconds": 3.6
+      },
+      "whisper-turbo": {
+        "errors": 1,
+        "seconds": 10.72
+      },
+      "whisper-turbo-cuda": {
+        "errors": 2,
+        "seconds": 1.12
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "french1",
+      "source": "https://accent.gmu.edu/audio/french1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 27.44,
+      "whisper-small": {
+        "errors": 3,
+        "seconds": 2.34
+      },
+      "whisper-turbo": {
+        "errors": 2,
+        "seconds": 5.76
+      },
+      "whisper-turbo-cuda": {
+        "errors": 2,
+        "seconds": 0.77
+      }
+    },
+    {
+      "group": "accent_archive",
+      "id": "russian1",
+      "source": "https://accent.gmu.edu/audio/russian1.mp3",
+      "reference_words": 69,
+      "audio_seconds": 32.44,
+      "whisper-small": {
+        "errors": 5,
+        "seconds": 3.42
+      },
+      "whisper-turbo": {
+        "errors": 2,
+        "seconds": 10.9
+      },
+      "whisper-turbo-cuda": {
+        "errors": 2,
+        "seconds": 1.29
+      }
+    },
+    {
+      "group": "mit_lecture",
+      "id": "dfs-275.60",
+      "source": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/",
+      "start": 275.6,
+      "end": 305.19,
+      "reference_words": 85,
+      "audio_seconds": 29.69,
+      "whisper-small": {
+        "errors": 1,
+        "seconds": 4.59
+      },
+      "whisper-turbo": {
+        "errors": 3,
+        "seconds": 12.4
+      },
+      "whisper-turbo-cuda": {
+        "errors": 3,
+        "seconds": 1.37
+      }
+    },
+    {
+      "group": "mit_lecture",
+      "id": "dfs-520.43",
+      "source": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/",
+      "start": 520.429,
+      "end": 549.44,
+      "reference_words": 91,
+      "audio_seconds": 29.11,
+      "whisper-small": {
+        "errors": 14,
+        "seconds": 4.94
+      },
+      "whisper-turbo": {
+        "errors": 4,
+        "seconds": 7.08
+      },
+      "whisper-turbo-cuda": {
+        "errors": 5,
+        "seconds": 1.17
+      }
+    },
+    {
+      "group": "mit_lecture",
+      "id": "dfs-754.29",
+      "source": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/",
+      "start": 754.29,
+      "end": 786.133,
+      "reference_words": 86,
+      "audio_seconds": 31.94,
+      "whisper-small": {
+        "errors": 5,
+        "seconds": 3.25
+      },
+      "whisper-turbo": {
+        "errors": 5,
+        "seconds": 6.83
+      },
+      "whisper-turbo-cuda": {
+        "errors": 5,
+        "seconds": 1.04
+      }
+    }
+  ]
+}

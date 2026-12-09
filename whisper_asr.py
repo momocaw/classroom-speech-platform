@@ -12,14 +12,33 @@ import torch
 import webrtcvad
 from opencc import OpenCC
 from scipy.signal import resample_poly
-from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
 
 MODEL_DIR = Path(__file__).resolve().parent / "models" / "whisper-small"
 SAMPLE_RATE = 16_000
+MAX_AUDIO_WINDOW_SECONDS = 15
+WINDOW_OVERLAP_SECONDS = 1
 VAD_FRAME_SECONDS = 0.03
 MIN_FRAME_RMS = 0.002
 REPEATED_PHRASE = re.compile(r"(?P<phrase>.{6,80}?)(?P=phrase){3,}")
+TEXT_TOKENS = re.compile(r"[\u3400-\u9fff]|[A-Za-z0-9]+")
+
+
+def remove_boundary_overlap(previous: str, current: str) -> str:
+    """Remove duplicated words from adjacent audio windows with shared audio."""
+    old_tokens = list(TEXT_TOKENS.finditer(previous))
+    new_tokens = list(TEXT_TOKENS.finditer(current))
+    limit = min(16, len(old_tokens), len(new_tokens))
+    for count in range(limit, 0, -1):
+        old = old_tokens[-count:]
+        new = new_tokens[:count]
+        if [token.group().casefold() for token in old] != [token.group().casefold() for token in new]:
+            continue
+        if count == 1 and len(new[0].group()) < 3:
+            continue
+        return current[new[-1].end():].lstrip()
+    return current
 
 
 def trim_decoder_loop(text: str, duration: float) -> str:
@@ -87,84 +106,87 @@ class WhisperASR:
         model = AutoModelForSpeechSeq2Seq.from_pretrained(
             model_dir, local_files_only=True, use_safetensors=True, dtype=dtype
         )
-        self.recognizer = pipeline(
-            "automatic-speech-recognition",
-            model=model,
-            tokenizer=processor.tokenizer,
-            feature_extractor=processor.feature_extractor,
-            device=self.device,
-        )
+        self.processor = processor
+        self.model = model.to(self.device).eval()
 
-    def transcribe(self, audio_path: Path, language: str | None = None) -> dict:
+    def transcribe(
+        self, audio_path: Path, language: str | None = None, num_beams: int = 3
+    ) -> dict:
         """Return the transcript and time offsets in seconds within the source file."""
-        result = self.transcribe_samples(decode_audio(audio_path), SAMPLE_RATE, language)
+        result = self.transcribe_samples(
+            decode_audio(audio_path), SAMPLE_RATE, language, num_beams=num_beams,
+        )
         return {"audio": str(audio_path.resolve()), **result}
 
     def transcribe_samples(
-        self, audio: np.ndarray, sample_rate: int, language: str | None = None
+        self, audio: np.ndarray, sample_rate: int, language: str | None = None,
+        num_beams: int = 1,
     ) -> dict:
         """Transcribe mono float32 samples without writing a temporary audio file."""
         if sample_rate != SAMPLE_RATE:
             audio = resample_poly(audio, SAMPLE_RATE, sample_rate)
-        return self._transcribe(audio, language)
+        return self._transcribe(audio, language, num_beams=num_beams)
 
-    def _transcribe(self, audio: np.ndarray, language: str | None, *, retry: bool = False) -> dict:
+    def _transcribe(
+        self, audio: np.ndarray, language: str | None, *,
+        retry: bool = False, num_beams: int = 1,
+    ) -> dict:
         duration = len(audio) / SAMPLE_RATE
-        voiced = speech_frames(audio)
         output = {"duration_s": duration, "device": self.device, "text": "", "segments": []}
-        if np.count_nonzero(voiced) < 3:
-            return output
-        options = {"task": "transcribe"}
-        if retry:
-            options.update(
-                num_beams=2, no_repeat_ngram_size=8,
-                max_new_tokens=min(240, max(24, round(duration * 12))),
+        width = round(SAMPLE_RATE * MAX_AUDIO_WINDOW_SECONDS)
+        overlap = round(SAMPLE_RATE * WINDOW_OVERLAP_SECONDS)
+        stride = width - overlap
+        for begin in range(0, len(audio), stride):
+            end = min(begin + width, len(audio))
+            chunk_audio = audio[begin:end]
+            voiced = speech_frames(chunk_audio)
+            if np.count_nonzero(voiced) < 3:
+                continue
+            features = self.processor.feature_extractor(
+                chunk_audio, sampling_rate=SAMPLE_RATE,
+                return_attention_mask=True, return_tensors="pt",
             )
-        window_options = {}
-        if language == "mixed":
-            # Whisper detects one language per window. Short overlapping windows
-            # let it redetect the dominant language after a switch.
-            if duration > 7:
-                window_options = {"chunk_length_s": 7, "stride_length_s": 1}
-        elif language:
-            options["language"] = language
-        result = self.recognizer(
-            {"raw": audio, "sampling_rate": SAMPLE_RATE},
-            return_timestamps=True,
-            generate_kwargs=options,
-            **window_options,
-        )
-        for chunk in result["chunks"]:
-            start, end = chunk["timestamp"]
-            # A retry that keeps generating until the token limit has no closing
-            # timestamp. Fall back to the original text with the loop removed.
-            if start is None or (retry and end is None):
-                continue
-            end = min(end if end is not None else duration, duration)
-            if end <= start:
-                continue
-            first = max(0, int(start / VAD_FRAME_SECONDS))
-            last = min(len(voiced), int(np.ceil(end / VAD_FRAME_SECONDS)))
-            if np.count_nonzero(voiced[first:last]) < 3:
-                continue
-            text = self.simplifier.convert(chunk["text"].strip())
+            input_features = features.input_features.to(
+                self.device, dtype=self.model.dtype,
+            )
+            attention_mask = features.attention_mask.to(self.device)
+            options = {"task": "transcribe", "num_beams": 2 if retry else num_beams}
+            if language and language != "mixed":
+                options["language"] = language
+            if retry:
+                options["no_repeat_ngram_size"] = 8
+                options["max_new_tokens"] = min(240, max(24, round(duration * 12)))
+            with torch.inference_mode():
+                tokens = self.model.generate(
+                    input_features, attention_mask=attention_mask, **options,
+                )
+            text = self.processor.tokenizer.batch_decode(
+                tokens, skip_special_tokens=True,
+            )[0].strip()
+            text = self.simplifier.convert(text)
             if not any(char.isalnum() and not "\u0250" <= char <= "\u02ff" for char in text):
                 continue
-            cleaned = trim_decoder_loop(text, end - start)
+            cleaned = trim_decoder_loop(text, (end - begin) / SAMPLE_RATE)
             if retry and cleaned != text:
                 continue
             if cleaned != text and not retry:
-                begin_sample = round(start * SAMPLE_RATE)
-                clip = audio[begin_sample:round(end * SAMPLE_RATE)]
-                recovered = self._transcribe(clip, language, retry=True)["segments"]
+                recovered = self._transcribe(chunk_audio, language, retry=True)["segments"]
                 if recovered:
-                    offset = begin_sample / SAMPLE_RATE
                     for segment in recovered:
-                        segment["start_s"] += offset
-                        segment["end_s"] = min(end, offset + segment["end_s"])
+                        segment["start_s"] += begin / SAMPLE_RATE
+                        segment["end_s"] += begin / SAMPLE_RATE
                     output["segments"].extend(recovered)
                     continue
-            output["segments"].append({"start_s": start, "end_s": end, "text": cleaned})
+            if output["segments"]:
+                previous_text = output["segments"][-1]["text"]
+                cleaned = remove_boundary_overlap(previous_text, cleaned)
+            if not cleaned:
+                continue
+            output["segments"].append({
+                "start_s": begin / SAMPLE_RATE,
+                "end_s": end / SAMPLE_RATE,
+                "text": cleaned,
+            })
         output["text"] = " ".join(segment["text"] for segment in output["segments"])
         return output
 

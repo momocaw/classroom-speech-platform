@@ -24,8 +24,22 @@ py -3.13 -m venv .venv
 & .\.venv\Scripts\python.exe .\whisper_asr.py .\your-audio.wav --language mixed
 ```
 
-实时字幕每秒提交一次更新，当前句会随新语音补全或修订，句末或明显停顿后换行。显示时机取决于模型推理速度。完成最终转写后，点击 **生成知识卡** 查看重点原文摘录和判断依据。点击卡片中的时间范围，可回听对应录音片段。同一转写版本中正文相同的摘录共享一张卡，保留各次出现的证据。
+实时字幕每秒提交一次更新，当前句会随新语音补全或修订，句末或明显停顿后换行。录音预览采用贪心解码，停止后最终转写采用 3-beam 解码。最终转写按 15 秒音频块保留来源时间范围，时间范围是块级定位，不是词级强制对齐。完成最终转写后，点击 **生成知识卡** 查看重点原文摘录和判断依据。点击卡片中的时间范围，可回听对应录音片段。同一转写版本中正文相同的摘录共享一张卡，保留各次出现的证据。
 
 知识卡采用成员 4 提供的 36 条中文标注训练重点分类基线，英语提示词用于辅助筛选。卡片当前随窗口会话使用。
 
 模型权重和课堂录音保存在本机。Whisper Small 模型及其 Apache-2.0 许可见 [模型主页](https://huggingface.co/openai/whisper-small)。
+
+## 印度英语适配实验
+
+全参数微调实验脚本为 `indian_english_experiment.py`。它使用 AI4Bharat 发布的 NPTEL2020 Indian-English Pure Set，按源视频 ID 划分训练、验证和测试集合，三组不共享源视频。该 Pure Set 含 1,000 条人工校对片段，压缩包约 189 MB。实验权重、语料、划分、逐条预测和结果均保存在被 Git 忽略的本地目录 `data/` 和 `models/`，不会进入版本库。
+
+```powershell
+& .\.venv\Scripts\python.exe .\prepare_indian_english_data.py
+& .\.venv\Scripts\python.exe .\indian_english_experiment.py --mode split
+& .\.venv\Scripts\python.exe .\indian_english_experiment.py --mode baseline
+& .\.venv\Scripts\python.exe .\indian_english_experiment.py --mode train --epochs 3
+& .\.venv\Scripts\python.exe .\indian_english_experiment.py --mode compare
+```
+
+在本机 RTX 4070 上的全参数实验更新了约 242M 个参数，采用 BF16 混合精度、梯度检查点和 3 轮训练。另将应用最终转写改为直接生成及 3-beam 解码。在 99 条 NPTEL 测试片段上，原模型 WER 从贪心解码的 16.91% 降至 15.06%，耗时从约 27 秒增至 36 秒。微调检查点在同一解码设置下 WER 为 19.94%，因此没有替换应用默认模型。详细数值和限制见 [印度英语适配实验记录](experiments/indian_english/REPORT.md)。

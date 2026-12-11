@@ -12,9 +12,13 @@ from PySide6.QtWidgets import (
 )
 
 from audio_recorder import AudioRecorder, input_devices
+from auth import ROLE_NAMES, AccessError, AuthService
+from correction_core import with_segment_texts
+from correction_dialog import CorrectionDialog, UI_ERRORS, account_dialog
 from knowledge_cards import generate_knowledge_cards
 from live_captions import LiveCaptions
 from live_transcription import LiveTranscriptionJob, PREVIEW_INTERVAL_SECONDS, PREVIEW_WINDOW_SECONDS
+from revision_service import Revision, RevisionService
 
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -100,6 +104,11 @@ class ClassroomWindow(QWidget):
         self.recording_id = None
         self.final_transcript = None
         self.revision_id = None
+        self.original_transcript = None
+        self.original_revision_id = None
+        self.auth = AuthService()
+        self.revisions = RevisionService(self.auth)
+        self.session_token = None
         self.live_captions = LiveCaptions()
         self.next_preview_frame = 0
         self.close_after_job = False
@@ -129,6 +138,8 @@ class ClassroomWindow(QWidget):
         self.open = QPushButton("打开音频", clicked=self.open_audio)
         self.transcribe = QPushButton("开始转写", clicked=self.start_transcription)
         self.knowledge_cards = QPushButton("生成知识卡", clicked=self.start_knowledge_cards)
+        self.account_button = QPushButton("登录 / 注册", clicked=self.show_account)
+        self.correction_button = QPushButton("纠错与修订", clicked=self.show_correction)
         self.language = QComboBox()
         self.language.setAccessibleName("转写语言")
         self.language.addItem("英语", "en")
@@ -150,6 +161,7 @@ class ClassroomWindow(QWidget):
         for widget in (self.record, self.stop, self.open):
             controls.addWidget(widget)
         controls.addStretch()
+        controls.addWidget(self.account_button)
 
         input_controls = QHBoxLayout()
         input_controls.addWidget(QLabel("录音输入"))
@@ -160,6 +172,7 @@ class ClassroomWindow(QWidget):
         transcript_controls.addStretch()
         transcript_controls.addWidget(self.language)
         transcript_controls.addWidget(self.transcribe)
+        transcript_controls.addWidget(self.correction_button)
         transcript_controls.addWidget(self.knowledge_cards)
 
         layout = QVBoxLayout(self)
@@ -183,15 +196,18 @@ class ClassroomWindow(QWidget):
         self.microphone.setEnabled(idle)
         self.language.setEnabled(idle)
         self.transcribe.setEnabled(idle and self.audio is not None)
-        self.knowledge_cards.setEnabled(
-            idle and self.final_transcript is not None and bool(self.final_transcript["segments"])
-        )
+        has_segments = idle and self.final_transcript is not None and bool(self.final_transcript["segments"])
+        self.knowledge_cards.setEnabled(has_segments)
+        self.correction_button.setEnabled(has_segments)
+        self.account_button.setEnabled(idle)
 
     def set_audio(self, path: Path):
         self.audio = path
         self.recording_id = uuid4().hex
         self.final_transcript = None
         self.revision_id = None
+        self.original_transcript = None
+        self.original_revision_id = None
         self.source.setText(str(path))
         self.transcript.clear()
         self.sync_buttons()
@@ -325,13 +341,86 @@ class ClassroomWindow(QWidget):
         return "\n\n".join(lines)
 
     def show_result(self, result: dict):
-        self.final_transcript = result
-        self.revision_id = uuid4().hex
+        self.original_transcript = result
+        self.original_revision_id = uuid4().hex
+        self.apply_revision(None)
+        self.clock.setText(timestamp(result["duration_s"]))
+        self.status.setText(f"转写完成 · {result['device'].upper()}")
+        if self.session_token and result["segments"]:
+            self.load_revision()
+
+    def apply_revision(self, revision: Revision | None):
+        if self.original_transcript is None:
+            return
+        self.final_transcript = self.original_transcript
+        self.revision_id = self.original_revision_id
+        if revision is not None:
+            self.final_transcript = with_segment_texts(self.original_transcript, list(revision.texts))
+            self.revision_id = revision.id
+        result = self.final_transcript
         self.transcript.setPlainText(
             self.format_segments(result["segments"]) or result["text"] or "未识别到语音。"
         )
-        self.clock.setText(timestamp(result["duration_s"]))
-        self.status.setText(f"转写完成 · {result['device'].upper()}")
+
+    def load_revision(self) -> str | None:
+        try:
+            transcript_id, revision = self.revisions.open_transcript(
+                self.session_token, self.original_transcript,
+            )
+        except UI_ERRORS as exc:
+            self.status.setText(f"无法读取本地修订。\n{exc}")
+            return None
+        self.apply_revision(revision)
+        if revision.action != "original":
+            self.status.setText("已载入此账号的最新修订。")
+        return transcript_id
+
+    def show_account(self):
+        try:
+            if self.session_token is not None:
+                try:
+                    self.auth.account(self.session_token)
+                except AccessError:
+                    self.auth.logout(self.session_token)
+                    self.session_token = None
+                    self.apply_revision(None)
+                    self.status.setText("登录已失效，请重新登录。")
+            self.session_token = account_dialog(self, self.auth, self.session_token)
+            if self.session_token is None:
+                self.account_button.setText("登录 / 注册")
+                self.apply_revision(None)
+                if self.original_transcript is not None:
+                    self.status.setText("当前显示原始转写。")
+            else:
+                account = self.auth.account(self.session_token)
+                self.account_button.setText(f"账号 · {ROLE_NAMES[account.role]}")
+                if self.original_transcript is not None and self.original_transcript["segments"]:
+                    self.load_revision()
+        except UI_ERRORS as exc:
+            QMessageBox.warning(self, "账号操作失败", str(exc))
+
+    def show_correction(self):
+        try:
+            self.auth.account(self.session_token)
+        except AccessError:
+            self.show_account()
+        except UI_ERRORS as exc:
+            QMessageBox.warning(self, "无法打开纠错", str(exc))
+            return
+        if self.session_token is None:
+            return
+        transcript_id = self.load_revision()
+        if transcript_id is None:
+            return
+        try:
+            dialog = CorrectionDialog(
+                self, self.revisions, self.session_token, self.auth.account(self.session_token),
+                transcript_id, self.original_transcript["segments"],
+                lambda seconds: timestamp(seconds, precise=True), self.apply_revision,
+            )
+            dialog.exec()
+        except UI_ERRORS as exc:
+            QMessageBox.warning(self, "无法打开纠错", str(exc))
 
     def start_knowledge_cards(self):
         self.job = KnowledgeCardJob(self.final_transcript, self.recording_id, self.revision_id, self)

@@ -30,6 +30,27 @@ py -3.13 -m venv .venv
 
 模型权重和课堂录音保存在本机。Whisper Small 模型及其 Apache-2.0 许可见 [模型主页](https://huggingface.co/openai/whisper-small)。
 
+## 受约束纠错与修订
+
+在主窗口点击 **登录 / 注册** 创建本地普通账号。停止录音或打开音频完成转写后，点击 **纠错与修订 → 生成建议**。按时间段对照识别原文和修订文本，可手工编辑后保存。保存后主窗口和新生成的知识卡会使用当前修订。可在 **版本** 下拉框查看历史，选择 **恢复此版本** 会新增一条修订记录。
+
+普通用户可使用 **课堂忠实** 模式，它保留口语表达，仅建议修改具有课程上下文支持的术语。VIP 和管理员还可选择 **个人清洁** 模式，去除明显的口头填充词。自动建议有事实和引文检查，人工编辑由用户确认。录音中显示的实时预览仍使用原始转写。
+
+本机维护者可以通过以下命令一次性初始化管理员。命令会交互式读取密码。管理员登录后可在 **账号** 窗口把已有普通账号设为 VIP，也可调回普通账号。各角色只能查看自己账号的修订记录。密码采用独立随机盐和 PBKDF2-SHA256 存储。
+
+```powershell
+& .\.venv\Scripts\python.exe .\auth.py init-admin classroom-admin
+```
+
+账户与修订保存在已被 Git 忽略的本地 `data/classroom.sqlite3`。同一账号打开相同路径的音频，得到相同的分段原文和时间戳时，会恢复该转写的历史。模型参数已随项目附带，可离线使用。复现训练和运行验收测试的命令如下。
+
+```powershell
+& .\.venv\Scripts\python.exe .\train_correction.py
+& .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+[纠错数据与实验报告](experiments/correction/REPORT.md)
+
 ## 印度英语适配实验
 
 全参数微调实验脚本为 `indian_english_experiment.py`。它使用 AI4Bharat 发布的 NPTEL2020 Indian-English Pure Set，按源视频 ID 划分训练、验证和测试集合，三组不共享源视频。该 Pure Set 含 1,000 条人工校对片段，压缩包约 189 MB。实验权重、语料、划分、逐条预测和结果均保存在被 Git 忽略的本地目录 `data/` 和 `models/`，不会进入版本库。

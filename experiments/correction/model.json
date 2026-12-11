@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scores": {
+    "filler/ambiguous": 0.16666666666666666,
+    "filler/strong": 0.9,
+    "term/supported": 0.96,
+    "term/unclear": 0.14285714285714285
+  }
+}

@@ -1,0 +1,99 @@
+id	split	mode	source	target	facts
+train-01	train	faithful	递规函数需要一个基例。	递归函数需要一个基例。	
+train-02	train	faithful	这次调用会再次进入递规。	这次调用会再次进入递归。	
+train-03	train	faithful	用递规算法计算阶乘。	用递归算法计算阶乘。	
+train-04	train	faithful	递规的终止条件写在前面。	递归的终止条件写在前面。	
+train-05	train	faithful	来看调用栈里的递规。	来看调用栈里的递归。	
+train-06	train	faithful	这个字点映射课程编号。	这个字典映射课程编号。	
+train-07	train	faithful	通过键查找字点里的成绩。	通过键查找字典里的成绩。	
+train-08	train	faithful	用字点存储选课记录。	用字典存储选课记录。	
+train-09	train	faithful	元祖的元素可以用索引访问。	元组的元素可以用索引访问。	
+train-10	train	faithful	把列表转换成元祖。	把列表转换成元组。	
+train-11	train	faithful	元祖是不可变容器。	元组是不可变容器。	
+train-12	train	faithful	用 for 循环完成迭带。	用 for 循环完成迭代。	
+train-13	train	faithful	可以迭带生成器对象。	可以迭代生成器对象。	
+train-14	train	faithful	冒泡排续需要交换相邻元素。	冒泡排序需要交换相邻元素。	
+train-15	train	faithful	Compare neighbors in the 冒泡排续算法。	Compare neighbors in the 冒泡排序算法。	
+train-16	train	faithful	We run the pie thon script in class.	We run the Python script in class.	
+train-17	train	faithful	Install pie thon before the lab.	Install Python before the lab.	
+train-18	train	faithful	The num pie array has 4 rows.	The NumPy array has 4 rows.	4
+train-19	train	faithful	Use the num pie library to build a vector.	Use the NumPy library to build a vector.	
+train-20	train	faithful	Open the csv with panda s.	Open the csv with pandas.	
+train-21	train	faithful	A panda s dataframe has columns.	A pandas dataframe has columns.	
+train-22	train	faithful	用 pie thon 语言写一个猜数程序。	用 Python 语言写一个猜数程序。	
+train-23	train	faithful	今天读到两个字，元祖。	今天读到两个字，元祖。	
+train-24	train	faithful	拼写是元祖，记录原话。	拼写是元祖，记录原话。	
+train-25	train	faithful	请登记一下递规。	请登记一下递规。	
+train-26	train	faithful	展板上写着字点。	展板上写着字点。	
+train-27	train	faithful	On the wall it says pie thon.	On the wall it says pie thon.	
+train-28	train	faithful	The mascot is named num pie, even on the array slide.	The mascot is named num pie, even on the array slide.	
+train-29	train	faithful	Please quote “递规函数”。	Please quote “递规函数”。	“递规函数”
+train-30	train	faithful	保留变量名 `panda s` 和 csv 表头。	保留变量名 `panda s` 和 csv 表头。	`panda s`
+train-31	train	faithful	嗯，明天要检查程序。	嗯，明天要检查程序。	明天|要
+train-32	train	faithful	Um, do not run the test yet.	Um, do not run the test yet.	not
+train-33	train	clean	嗯，我们打开练习文件。	我们打开练习文件。	
+train-34	train	clean	呃，函数可以接收多个参数。	函数可以接收多个参数。	
+train-35	train	clean	唔，这一页展示流程图。	这一页展示流程图。	
+train-36	train	clean	Um, keep the first example.	keep the first example.	
+train-37	train	clean	Uh, we can rerun the notebook.	we can rerun the notebook.	
+train-38	train	clean	第一步，嗯，选择课程。	第一步，选择课程。	第一步
+train-39	train	clean	Well, water is collected here.	Well, water is collected here.	
+train-40	train	clean	So, the final answer follows from the lemma.	So, the final answer follows from the lemma.	
+train-41	train	clean	那个，红色图标是停止按钮。	那个，红色图标是停止按钮。	
+train-42	train	clean	就是，还是不是，答案必须明确。	就是，还是不是，答案必须明确。	不是|必须
+train-43	train	clean	我听到一个词，迭带。	我听到一个词，迭带。	
+train-44	train	clean	呃，周三上午 10:15 之前不要上传。	周三上午 10:15 之前不要上传。	周三|上午|10:15|不要
+train-45	train	clean	We write the string “Um, hello” in the code.	We write the string “Um, hello” in the code.	“Um, hello”
+train-46	train	clean	Umm, the pie thon interpreter is ready.	the Python interpreter is ready.	
+validation-01	validation	faithful	新的递规函数会使用调用栈。	新的递归函数会使用调用栈。	
+validation-02	validation	faithful	字点的键通常不可变。	字典的键通常不可变。	
+validation-03	validation	faithful	Use panda s to import the data frame.	Use pandas to import the data frame.	
+validation-04	validation	faithful	课件只写了迭带。	课件只写了迭带。	
+validation-05	validation	faithful	请抄录原话：“递规要终止”。	请抄录原话：“递规要终止”。	“递规要终止”
+validation-06	validation	faithful	嗯，星期三的考试取消。	嗯，星期三的考试取消。	星期三|考试|取消
+validation-07	validation	faithful	代码变量是 `num_pie`。	代码变量是 `num_pie`。	`num_pie`
+validation-08	validation	faithful	周二下午 3 点交作业。	周二下午 3 点交作业。	周二|下午|3 点
+validation-09	validation	clean	嗯，元祖的元素有编号。	元组的元素有编号。	
+validation-10	validation	clean	Uh, the array has 8 columns.	the array has 8 columns.	8
+validation-11	validation	clean	So, this bridge is complete.	So, this bridge is complete.	
+validation-12	validation	clean	那个，蓝色图标会保存音频。	那个，蓝色图标会保存音频。	
+validation-13	validation	clean	日程确认：呃，明天不提交。	日程确认：呃，明天不提交。	明天|不提交
+validation-14	validation	clean	唔，今天不安排考试。	今天不安排考试。	今天|不安排考试
+validation-15	validation	clean	Well, the source is underground.	Well, the source is underground.	
+validation-16	validation	clean	写下口令“嗯，开始”。	写下口令“嗯，开始”。	“嗯，开始”
+test-01	test	faithful	我们用递规函数打印目录树。	我们用递归函数打印目录树。	
+test-02	test	faithful	字点的键必须唯一。	字典的键必须唯一。	必须
+test-03	test	faithful	这个元祖不能添加元素。	这个元组不能添加元素。	不能
+test-04	test	faithful	迭带对象不一定是列表。	迭代对象不一定是列表。	不一定
+test-05	test	faithful	比较相邻元素时演示冒泡排续。	比较相邻元素时演示冒泡排序。	
+test-06	test	faithful	Save this pie thon code as lab_2.py.	Save this Python code as lab_2.py.	lab_2.py
+test-07	test	faithful	The data analysis tool panda s can open the file.	The data analysis tool pandas can open the file.	
+test-08	test	faithful	A num pie matrix can contain 0.25.	A NumPy matrix can contain 0.25.	0.25
+test-09	test	faithful	老师在白板上写了元祖。	老师在白板上写了元祖。	
+test-10	test	faithful	演示角色叫递规。	演示角色叫递规。	
+test-11	test	faithful	上一页写了单词 num pie.	上一页写了单词 num pie.	
+test-12	test	faithful	The file name is “pie thon script”.	The file name is “pie thon script”.	“pie thon script”
+test-13	test	faithful	Professor Wang said not to submit before Monday.	Professor Wang said not to submit before Monday.	Wang|not|submit|Monday
+test-14	test	faithful	新的截止时间为 2026-12-18 15:30，旧安排取消。	新的截止时间为 2026-12-18 15:30，旧安排取消。	截止|2026-12-18|15:30|取消
+test-15	test	faithful	嗯，第二题不考。	嗯，第二题不考。	第二题|不考
+test-16	test	faithful	哈希表用于高效查找。	哈希表用于高效查找。	
+test-17	test	faithful	布尔植有两种。	布尔值有两种。	两种
+test-18	test	faithful	We use sikit learn for cross-validation.	We use scikit-learn for cross-validation.	
+test-19	test	faithful	周一不是周五，实验安排在周五下午。	周一不是周五，实验安排在周五下午。	周一|不是|周五|周五|下午
+test-20	test	clean	呃，列表可以追加元素。	列表可以追加元素。	
+test-21	test	clean	嗯，嗯，今天不要删除第 4 行。	今天不要删除第 4 行。	今天|不要|4
+test-22	test	clean	Um, do not change the deadline: 5 pm.	do not change the deadline: 5 pm.	not|deadline|5 pm
+test-23	test	clean	All right, uh, keep version 2.5.	All right, keep version 2.5.	2.5
+test-24	test	clean	唔，调用递规函数最多 10 次。	调用递归函数最多 10 次。	10 次
+test-25	test	clean	举例，呃，不能更改文件后缀。	举例，不能更改文件后缀。	不能
+test-26	test	clean	那个，带下划线的内容是标识符。	那个，带下划线的内容是标识符。	
+test-27	test	clean	Well, groundwater is stored below the surface.	Well, groundwater is stored below the surface.	
+test-28	test	clean	So, does the argument still apply?	So, does the argument still apply?	
+test-29	test	clean	就是，那件事还没取消。	就是，那件事还没取消。	没取消
+test-30	test	clean	他们写的是字点。	他们写的是字点。	
+test-31	test	clean	Report the literal `Um, no`.	Report the literal `Um, no`.	`Um, no`
+test-32	test	clean	不要把 `递规函数` 改成别的字符串。	不要把 `递规函数` 改成别的字符串。	不要|`递规函数`
+test-33	test	clean	没有提交要求，考试时间待定。	没有提交要求，考试时间待定。	没有|提交|考试时间
+test-34	test	clean	今天讲箭头寒数。	今天讲箭头函数。	今天
+test-35	test	clean	Use num pie to convert the array before Tuesday.	Use NumPy to convert the array before Tuesday.	Tuesday
+test-36	test	clean	周六下午三点的测验不改期。	周六下午三点的测验不改期。	周六|下午|三点|测验|不改期

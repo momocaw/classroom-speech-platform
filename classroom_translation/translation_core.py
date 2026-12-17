@@ -1,7 +1,10 @@
 """Local English-to-Simplified-Chinese inference and classroom adaptation."""
 
 import argparse
+import os
 from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 import torch
 from safetensors.torch import load_file
@@ -10,12 +13,31 @@ from transformers import MarianMTModel, MarianTokenizer
 from .course_terms import apply_course_terms
 
 
+def load_tokenizer(model_dir):
+    # SentencePiece on Windows can fail when its native API gets a non-ASCII path.
+    if os.name == "nt" and not str(model_dir).isascii():
+        try:
+            relative = os.path.relpath(model_dir)
+        except ValueError:  # Different drive
+            relative = None
+        if relative and relative.isascii():
+            model_dir = Path(relative)
+        else:
+            with TemporaryDirectory() as temp:
+                for name in ("source.spm", "target.spm", "vocab.json", "tokenizer_config.json",
+                             "special_tokens_map.json", "added_tokens.json"):
+                    if (model_dir / name).is_file():
+                        copyfile(model_dir / name, Path(temp) / name)
+                return MarianTokenizer.from_pretrained(temp, local_files_only=True)
+    return MarianTokenizer.from_pretrained(model_dir, local_files_only=True)
+
+
 class LocalTranslator:
     """Load a Marian checkpoint once and translate ordered batches of segments."""
 
     def __init__(self, model_dir: Path, device: str, adapter: Path | None = None):
         self.device = torch.device(device)
-        self.tokenizer = MarianTokenizer.from_pretrained(model_dir, local_files_only=True)
+        self.tokenizer = load_tokenizer(model_dir)
         self.model = MarianMTModel.from_pretrained(model_dir, local_files_only=True).to(device)
         self.prefix = ">>cmn_Hans<< " if ">>cmn_Hans<<" in self.tokenizer.get_vocab() else ""
         if adapter is not None:

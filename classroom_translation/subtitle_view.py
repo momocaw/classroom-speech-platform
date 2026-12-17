@@ -1,18 +1,9 @@
 """Display bilingual subtitle segments and emit the selected playback range."""
 
-from dataclasses import dataclass
-
 from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem
 
-
-@dataclass(frozen=True)
-class Subtitle:
-    segment_id: str
-    start_ms: int
-    end_ms: int
-    english: str
-    chinese: str
+from .integration import Line as Subtitle
 
 
 def format_time(ms: int) -> str:
@@ -30,6 +21,8 @@ class SubtitleView(QTableWidget):
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setWordWrap(True)
+        self.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setAlternatingRowColors(True)
         self.setShowGrid(False)
         self.verticalHeader().hide()
@@ -45,6 +38,10 @@ class SubtitleView(QTableWidget):
         self._fit_rows.setInterval(60)
         self._fit_rows.timeout.connect(self.resizeRowsToContents)
         self.cellClicked.connect(self._request_row)
+
+    def sizeHintForRow(self, row):
+        # Allow for the style's cell padding after the vertical scrollbar appears.
+        return super().sizeHintForRow(row) + 12
 
     def show_subtitles(self, rows: list[Subtitle]):
         self.clearContents()
@@ -65,6 +62,8 @@ class SubtitleView(QTableWidget):
                 )
                 if column == 0:
                     item.setToolTip("点击回听这一条字幕")
+                else:
+                    item.setToolTip(value)
                 self.setItem(index, column, item)
         self._fit_rows.start()
 

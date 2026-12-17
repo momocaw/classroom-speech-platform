@@ -2,6 +2,34 @@
 
 《Python程序设计》课程第 12 组项目。当前原型支持在 Windows 上录制课堂音频、保存 WAV，并通过本地 Whisper Small 生成带时间戳的转写。语言模式包括英语、简体中文和中英混合。录音时提供滚动字幕，停止后根据完整录音生成最终稿。
 
+## 双语字幕联调
+
+运行入口为 `classroom_gui.py`。在主窗口打开英语录音，选择英语并点击 **开始转写**。完成后进入 **双语字幕**，选择本地模型，点击 **生成双语字幕**。点击字幕行或按回车可回听原片段。录音期间只显示实时转写，翻译使用停止后生成的最终稿。
+
+登录后，系统按账号把原始转写和译文保存在 `data/classroom.sqlite3`。用同一账号重新打开未变动的原文件，可以恢复最新修订与字幕。文件路径、大小或修改时间变动后需重新转写。访客的翻译只在当前会话保留。
+
+字幕生成后进入 **纠错与修订**，保存修改并关闭修订窗口。系统会对改动的原文重新翻译，其他段复用已有结果，并根据更新后的上下文重新检查术语。橙色译文表示数字、否定、限定词或数学符号可能有遗漏，将鼠标停在对应译文上可查看提示。
+
+### 离线模型
+
+主程序只使用一次下方说明中的 Whisper Small 转写。翻译模型选用以下任一套，均可切换 CPU 或 GPU。
+
+| 方案 | 本地文件 |
+| --- | --- |
+| OPUS-MT | 将 [英中模型](https://modelscope.cn/models/Helsinki-NLP/opus-mt-en-zh) 的 PyTorch 权重、词表、配置及两个 spm 文件放入 `models/opus-mt-en-zh/`。将第三轮适配权重放在 `models/classroom_adapter.safetensors` 可启用课程版。无适配权重时使用基础版。GPU 模式需要 CUDA 版 PyTorch。 |
+| Hy-MT2 | 将 [Q4_K_M 权重](https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT2-1.8B-GGUF) 放到 `models/Hy-MT2-1.8B-Q4_K_M.gguf`。把 [llama.cpp b13045](https://github.com/ggml-org/llama.cpp/releases/tag/b13045) 的 Windows Vulkan 包解压到 `models/llama-vulkan/`，保留 llama-server.exe 和同目录 DLL。GPU 模式使用 Vulkan0。 |
+
+模型、个人录音、演示录音和数据库均在 Git 忽略范围内。本机的 **示例录音** 取自 MIT OpenCourseWare 的 [6.006 第 10 讲](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/)，Justin Solomon 授课，截取 01:13.660 至 02:00.240 转为单声道 WAV，仅用于课程演示，遵循 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。其他电脑可直接打开自己的英语音频。
+
+### 联调测试
+
+在已配置依赖的项目根目录执行。第二条命令使用临时数据库，静音回听，检查时间戳、最后一段播放及再次打开是否复用译文。可按已安装的模型删减模式名，或改用 `opus-cpu` 和 `hy-cpu`。
+
+```powershell
+python -m unittest discover -s tests -v
+python verify_subtitles.py .\classroom_translation\data\mit6006-dfs-demo.wav --modes opus-gpu hy-gpu
+```
+
 ## 本地运行
 
 已在 Windows、Python 3.13 和 PyTorch 2.9.1 上验证。新环境可在 PowerShell 中运行以下命令。另有 NVIDIA GPU 时，可使用 PyTorch 官方安装指引选择和驱动兼容的 CUDA 版本。

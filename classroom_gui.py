@@ -8,7 +8,7 @@ import sounddevice as sd
 from PySide6.QtCore import QElapsedTimer, QThread, QTimer, Qt, Signal
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
-    QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout, QWidget,
+    QPlainTextEdit, QProgressBar, QPushButton, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from audio_recorder import AudioRecorder, input_devices
@@ -19,10 +19,12 @@ from knowledge_cards import generate_knowledge_cards
 from live_captions import LiveCaptions
 from live_transcription import LiveTranscriptionJob, PREVIEW_INTERVAL_SECONDS, PREVIEW_WINDOW_SECONDS
 from revision_service import Revision, RevisionService
+from classroom_translation.integration import SubtitleStore, audio_key, lines_from
+from classroom_translation.panel import SubtitlePanel, TranslationJob
 
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
-WINDOW_TITLE = "课堂录音与转写"
+WINDOW_TITLE = "课堂录音与双语字幕"
 LOGGER = logging.getLogger(__name__)
 
 STYLE = """
@@ -41,6 +43,9 @@ QPushButton:disabled, QPushButton#record:disabled { background: #dde6ec; color: 
 QProgressBar { background: #d2dfe8; border: none; border-radius: 4px; }
 QProgressBar::chunk { background: #21836f; border-radius: 4px; }
 QPlainTextEdit { background: white; border: 1px solid #a9bdcb; border-radius: 8px; padding: 12px; }
+QTabWidget::pane { border: 0; }
+QTabBar::tab { padding: 8px 20px; color: #395d72; }
+QTabBar::tab:selected { color: #174d68; border-bottom: 3px solid #21836f; font-weight: bold; }
 """
 
 
@@ -96,8 +101,8 @@ class ClassroomWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(WINDOW_TITLE)
-        self.resize(780, 570)
-        self.setMinimumSize(620, 450)
+        self.resize(1120, 805)
+        self.setMinimumSize(800, 580)
         self.recorder = None
         self.audio = None
         self.job = None
@@ -116,7 +121,7 @@ class ClassroomWindow(QWidget):
         self.timer = QTimer(self, interval=80)
         self.timer.timeout.connect(self.update_recording)
 
-        title = QLabel("课堂录音与转写", objectName="title")
+        title = QLabel(WINDOW_TITLE, objectName="title")
         self.clock = QLabel("00:00", objectName="clock")
         self.level = QProgressBar()
         self.level.setAccessibleName("麦克风音量")
@@ -132,6 +137,16 @@ class ClassroomWindow(QWidget):
         self.transcript = QPlainTextEdit(readOnly=True)
         self.transcript.setAccessibleName("带时间戳的转写结果")
         self.transcript.setPlaceholderText("转写结果会显示在这里，可选中文字复制。")
+        self.tabs = QTabWidget()
+        self.subtitles = SubtitlePanel()
+        self.tabs.addTab(self.transcript, "课堂原文")
+        self.tabs.addTab(self.subtitles, "双语字幕")
+        self.tabs.currentChanged.connect(self.on_tab)
+        self.subtitles.mode.currentIndexChanged.connect(self.model_changed)
+        self.subtitles.start.clicked.connect(self.start_translation)
+        self.subtitles.stop.clicked.connect(self.cancel_translation)
+        self.restored = False
+        self.audio_key = None
 
         self.record = QPushButton("开始录音", objectName="record", clicked=self.start_recording)
         self.stop = QPushButton("停止并保存", objectName="stop", clicked=self.stop_recording)
@@ -160,6 +175,10 @@ class ClassroomWindow(QWidget):
         controls = QHBoxLayout()
         for widget in (self.record, self.stop, self.open):
             controls.addWidget(widget)
+        self.demo_audio = RECORDINGS.parent / "classroom_translation/data/mit6006-dfs-demo.wav"
+        if self.demo_audio.is_file():
+            self.demo_button = QPushButton("示例录音", clicked=self.open_demo)
+            controls.addWidget(self.demo_button)
         controls.addStretch()
         controls.addWidget(self.account_button)
 
@@ -178,14 +197,18 @@ class ClassroomWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 20)
         layout.setSpacing(12)
-        for widget in (title, self.clock, self.level):
-            layout.addWidget(widget)
+        heading = QHBoxLayout()
+        heading.addWidget(title)
+        heading.addStretch()
+        heading.addWidget(self.clock)
+        layout.addLayout(heading)
+        layout.addWidget(self.level)
         layout.addLayout(input_controls)
         layout.addLayout(controls)
         layout.addWidget(self.status)
         layout.addWidget(self.source)
         layout.addLayout(transcript_controls)
-        layout.addWidget(self.transcript, 1)
+        layout.addWidget(self.tabs, 1)
         self.sync_buttons()
 
     def sync_buttons(self):
@@ -193,6 +216,8 @@ class ClassroomWindow(QWidget):
         self.record.setEnabled(idle)
         self.stop.setEnabled(self.recorder is not None)
         self.open.setEnabled(idle)
+        if hasattr(self, "demo_button"):
+            self.demo_button.setEnabled(idle)
         self.microphone.setEnabled(idle)
         self.language.setEnabled(idle)
         self.transcribe.setEnabled(idle and self.audio is not None)
@@ -200,15 +225,22 @@ class ClassroomWindow(QWidget):
         self.knowledge_cards.setEnabled(has_segments)
         self.correction_button.setEnabled(has_segments)
         self.account_button.setEnabled(idle)
+        self.tabs.setTabEnabled(1, bool(self.final_transcript and self.final_transcript["segments"]))
+        self.subtitles.busy(isinstance(self.job, TranslationJob), has_segments)
 
     def set_audio(self, path: Path):
+        self.tabs.setCurrentIndex(0)
+        self.subtitles.reset()
+        self.restored = False
+        self.audio_key = None
         self.audio = path
         self.recording_id = uuid4().hex
         self.final_transcript = None
         self.revision_id = None
         self.original_transcript = None
         self.original_revision_id = None
-        self.source.setText(str(path))
+        self.source.setText(path.name)
+        self.source.setToolTip(str(path))
         self.transcript.clear()
         self.sync_buttons()
 
@@ -289,6 +321,13 @@ class ClassroomWindow(QWidget):
         self.sync_buttons()
         return True
 
+    def open_demo(self):
+        self.set_audio(self.demo_audio)
+        self.clock.setText("00:00")
+        self.language.setCurrentIndex(0)
+        self.status.setText("已打开 MIT 算法课示例，请点击开始转写。")
+        self.restore_subtitles()
+
     def open_audio(self):
         filename, _ = QFileDialog.getOpenFileName(
             self, "打开音频", str(RECORDINGS.parent),
@@ -298,8 +337,10 @@ class ClassroomWindow(QWidget):
             self.clock.setText("00:00")
             self.set_audio(Path(filename))
             self.status.setText("音频已打开，可以开始转写。")
+            self.restore_subtitles()
 
     def start_transcription(self):
+        self.tabs.setCurrentIndex(0)
         self.job = TranscriptionJob(self.audio, self.language.currentData(), self)
         self.job.result_ready.connect(self.show_result)
         self.job.failed.connect(self.show_transcription_error)
@@ -341,6 +382,12 @@ class ClassroomWindow(QWidget):
         return "\n\n".join(lines)
 
     def show_result(self, result: dict):
+        self.subtitles.reset()
+        self.restored = False
+        try:
+            self.audio_key = audio_key(result["audio"])
+        except OSError:
+            self.audio_key = None
         self.original_transcript = result
         self.original_revision_id = uuid4().hex
         self.apply_revision(None)
@@ -352,12 +399,16 @@ class ClassroomWindow(QWidget):
     def apply_revision(self, revision: Revision | None):
         if self.original_transcript is None:
             return
+        previous_id = self.revision_id
         self.final_transcript = self.original_transcript
         self.revision_id = self.original_revision_id
         if revision is not None:
             self.final_transcript = with_segment_texts(self.original_transcript, list(revision.texts))
             self.revision_id = revision.id
         result = self.final_transcript
+        if previous_id != self.revision_id:
+            self.subtitles.clear()
+            self.subtitles.message.setText("可根据当前原文生成字幕。已翻译过的相同原文会自动复用。")
         self.transcript.setPlainText(
             self.format_segments(result["segments"]) or result["text"] or "未识别到语音。"
         )
@@ -376,6 +427,8 @@ class ClassroomWindow(QWidget):
         return transcript_id
 
     def show_account(self):
+        self.subtitles.stop_audio()
+        previous_token = self.session_token
         try:
             if self.session_token is not None:
                 try:
@@ -386,6 +439,11 @@ class ClassroomWindow(QWidget):
                     self.apply_revision(None)
                     self.status.setText("登录已失效，请重新登录。")
             self.session_token = account_dialog(self, self.auth, self.session_token)
+            if self.session_token != previous_token:
+                self.subtitles.reset()
+                if self.restored:
+                    self.set_audio(self.audio)
+                    self.clock.setText("00:00")
             if self.session_token is None:
                 self.account_button.setText("登录 / 注册")
                 self.apply_revision(None)
@@ -396,10 +454,15 @@ class ClassroomWindow(QWidget):
                 self.account_button.setText(f"账号 · {ROLE_NAMES[account.role]}")
                 if self.original_transcript is not None and self.original_transcript["segments"]:
                     self.load_revision()
+                elif self.audio is not None:
+                    self.restore_subtitles()
         except UI_ERRORS as exc:
             QMessageBox.warning(self, "账号操作失败", str(exc))
 
     def show_correction(self):
+        self.subtitles.stop_audio()
+        refresh = self.subtitles.table.rowCount() > 0
+        previous_id = self.revision_id
         try:
             self.auth.account(self.session_token)
         except AccessError:
@@ -419,10 +482,107 @@ class ClassroomWindow(QWidget):
                 lambda seconds: timestamp(seconds, precise=True), self.apply_revision,
             )
             dialog.exec()
+            if refresh and self.revision_id != previous_id:
+                self.start_translation()
         except UI_ERRORS as exc:
             QMessageBox.warning(self, "无法打开纠错", str(exc))
 
+    def on_tab(self, index):
+        if index == 0:
+            self.subtitles.stop_audio()
+
+    def model_changed(self):
+        if self.final_transcript:
+            self.status.setText("已切换翻译模型，请生成双语字幕。")
+
+    def restore_subtitles(self):
+        if not self.session_token or not self.audio.is_file():
+            return
+        try:
+            entry = SubtitleStore(self.auth).load(self.session_token, audio_key(self.audio))
+            if not entry:
+                return
+            original, mode, model_key, raw = entry
+            lines_from(original)
+            self.show_result(original)
+            self.restored = True
+            self.sync_buttons()
+            panel = self.subtitles
+            panel.mode.setCurrentIndex(max(0, panel.mode.findData(mode)))
+            panel.model_key, panel.raw = model_key, raw
+            self.status.setText("已恢复本机课程，正在核对当前版本的字幕。")
+            self.start_translation()
+        except (KeyError, TypeError, *UI_ERRORS) as exc:
+            self.status.setText(f"无法恢复字幕，可重新转写。{exc}")
+
+    def start_translation(self):
+        if self.job or self.recorder or not self.final_transcript:
+            return
+        panel = self.subtitles
+        self.tabs.setCurrentWidget(panel)
+        panel.clear()
+        try:
+            if self.session_token:
+                self.auth.account(self.session_token)
+            if self.audio_key and audio_key(self.audio) != self.audio_key:
+                raise ValueError("录音已更改，请重新转写。")
+            rows = lines_from(self.final_transcript)
+            job = TranslationJob(rows, panel.mode.currentData(), panel.raw,
+                                 self.revision_id, self.session_token, self)
+        except (KeyError, TypeError, *UI_ERRORS) as exc:
+            panel.message.setText(f"无法开始翻译。{exc}")
+            return
+        if job.model_key != panel.model_key:
+            job.previous = {}
+        self.job = job
+        panel.message.setText("正在核对已有字幕并准备本地模型…")
+        job.ready.connect(self.translation_ready)
+        job.progress.connect(self.translation_progress)
+        job.failed.connect(self.translation_error)
+        job.finished.connect(self.finish_transcription)
+        self.sync_buttons()
+        job.start()
+
+    def translation_progress(self, index, total):
+        if not self.job.cancelled:
+            self.subtitles.message.setText(f"正在本地翻译第 {index} / {total} 条新原文…")
+
+    def translation_error(self, error):
+        if not self.job.cancelled:
+            self.subtitles.message.setText(f"翻译失败，可切换模型重试。{error[:240]}")
+
+    def translation_ready(self, rows, raw, count):
+        job = self.job
+        if job.cancelled or self.close_after_job:
+            return
+        if (self.revision_id, self.session_token) != (job.revision, job.token):
+            self.subtitles.message.setText("原文或账号已切换，请重新翻译。")
+            return
+        saved = "访客结果仅在当前窗口保留。"
+        if job.token:
+            try:
+                SubtitleStore(self.auth).save(job.token, self.audio_key, self.original_transcript,
+                                              job.mode, job.model_key, raw)
+                saved = "已保存到当前账号。"
+            except AccessError:
+                self.subtitles.reset()
+                self.subtitles.message.setText("登录失效，请重新登录。")
+                return
+            except UI_ERRORS as exc:
+                saved = f"未能保存到本机。{exc}"
+        self.subtitles.model_key, self.subtitles.raw = job.model_key, raw
+        self.subtitles.show_rows(rows, self.audio, count, saved)
+        self.status.setText("已生成当前版本的双语字幕。")
+
+    def cancel_translation(self):
+        if isinstance(self.job, TranslationJob):
+            self.job.cancelled = True
+            self.job.requestInterruption()
+            self.subtitles.stop.setEnabled(False)
+            self.subtitles.message.setText("翻译已取消，正在释放模型。")
+
     def start_knowledge_cards(self):
+        self.subtitles.stop_audio()
         self.job = KnowledgeCardJob(self.final_transcript, self.recording_id, self.revision_id, self)
         self.job.result_ready.connect(self.show_knowledge_cards)
         self.job.failed.connect(self.show_knowledge_card_error)
@@ -449,6 +609,8 @@ class ClassroomWindow(QWidget):
         self.status.setText(f"无法生成或显示知识卡。\n{error}")
 
     def finish_transcription(self):
+        if isinstance(self.job, TranslationJob) and self.job.cancelled:
+            self.subtitles.message.setText("翻译已取消，可重新生成。")
         self.job.deleteLater()
         self.job = None
         self.sync_buttons()
@@ -456,6 +618,8 @@ class ClassroomWindow(QWidget):
             self.close()
 
     def closeEvent(self, event):
+        self.subtitles.stop_audio()
+        self.cancel_translation()
         if self.recorder is not None:
             answer = QMessageBox.question(self, "正在录音", "停止录音并保存后关闭窗口？")
             if answer != QMessageBox.StandardButton.Yes:

@@ -1,6 +1,6 @@
 # 双语课伴 · 英中字幕
 
-第 12 组的独立桌面原型。导入英文录音后，本地生成英中字幕。点击字幕或按回车可回听对应片段。组里的录音和知识卡目前从根目录的 `classroom_gui.py` 启动。
+小组集成版从根目录的 `classroom_gui.py` 启动，详见[主程序联调说明](../README.md)。以下是保留的独立字幕原型，用于对照实验。
 
 ## Windows 试跑
 
@@ -45,4 +45,4 @@ $python = '.\.venv\Scripts\python.exe'
 
 ## 接入小组主程序
 
-`classroom_gui.py` 的最终转写已经提供 `segments`，其中有 `text`、`start_s` 和 `end_s`。接入时可复用 `translation_core.py` 或 `general_translation.py`，在后台翻译，再将时间转换成毫秒传给 `subtitle_view.py`。目前使用独立窗口试跑，组内统一界面的接入待完成。
+`integration.py` 读取主程序最终稿或修订稿的 `segments`，保留每段原文和原有时间范围。`panel.py` 在后台执行翻译，完成后交给 `subtitle_view.py` 显示并回听。译文按输入段落对应，语音分段跨越句子时仍需人工复核。

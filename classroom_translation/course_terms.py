@@ -35,7 +35,7 @@ def apply_course_terms(source: str, translated: str, neighbors: str = "") -> str
         if re.search(r"\bundirected[- ]edges?\b", source, re.I):
             translated = re.sub(r"(?:未定向|无方向)边", "无向边", translated)
         if re.search(r"\bdirected[- ]edges?\b", source, re.I):
-            translated = re.sub(r"(?<!未)定向边|(?<!无)(?:有)?方向边", "有向边", translated)
+            translated = re.sub(r"(?<!未)定向边|(?<!无)(?:有)?方向边|有指向的边", "有向边", translated)
     if re.search(r"\bundirected[- ]graphs?\b", source, re.I):
         translated = translated.replace("无方向图", "无向图")
     if re.search(r"\bdirected[- ]graphs?\b|\bdirected (?:and|or|versus) (?:an? )?undirected graphs?\b",

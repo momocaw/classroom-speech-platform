@@ -35,6 +35,10 @@ def run(args, root):
     w.session_token = w.auth.login("test-user", "temporary-test")
     w.account_button.setText("账号 · 普通用户")
     w.ensurePolished()
+    ticks = [monotonic()]
+    heartbeat = QTimer()
+    heartbeat.timeout.connect(lambda: ticks.append(monotonic()))
+    heartbeat.start(100)
     audio = args.audio.resolve()
     w.set_audio(audio)
     w.language.setCurrentIndex(0)
@@ -51,7 +55,7 @@ def run(args, root):
         assert panel.table.rowCount() == len(segments), panel.message.text()
         result = []
         for i, s in enumerate(segments):
-            row = panel.table._rows[i]
+            row = panel.table.rows[i]
             assert row.start_ms == round(1000*s["start_s"])
             assert row.end_ms == round(1000*s["end_s"])
             assert row.english == s["text"].strip() and row.chinese
@@ -67,11 +71,14 @@ def run(args, root):
             w.grab().save(str(args.output / f"{mode}.png"))
         print(mode, len(result), "rows", flush=True)
     panel.table._request_row(len(segments)-1)
+    heartbeat.stop()
+    print("GUI heartbeat (100 ms):", len(ticks)-1, "ticks; max gap (ms)",
+          round(max((b-a for a,b in zip(ticks, ticks[1:])), default=0)*1000))
     loop = QEventLoop()
     timeout = QTimer()
     timeout.setSingleShot(True)
     timeout.timeout.connect(loop.quit)
-    timeout.start(23000)
+    timeout.start(max(23000, row.end_ms-row.start_ms+8000))
     tick = QTimer()
     tick.timeout.connect(lambda: loop.quit() if not panel.pause.isEnabled() else None)
     tick.start(50)

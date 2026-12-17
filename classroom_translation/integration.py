@@ -76,6 +76,10 @@ def review_reason(row: Line) -> str:
         reasons.append("否定")
     if re.search(r"\bonly\b", row.english, re.I) and not re.search(r"[仅只限唯才]", row.chinese):
         reasons.append("限定词")
+    # A correct-looking translation can invert which quantity is larger.
+    if re.search(r"\b(?:more|less|greater|fewer|smaller|higher|lower)\b"
+                 r"[^.?!]{0,45}\b(?:than|relative to)\b", row.english, re.I):
+        reasons.append("比较方向")
     return "、".join(reasons)
 
 
@@ -112,35 +116,54 @@ def cache_key(mode):
     """Invalidate translations when the selected local weights change."""
     paths = [SERVER, GGUF] if mode.startswith("hy-") else [
         OPUS / "pytorch_model.bin", OPUS / "model.safetensors", ADAPTER]
-    return "v2:" + mode + ":" + ",".join(str(p.stat().st_mtime_ns) if p.is_file() else "-" for p in paths)
+    return "v3:" + mode + ":" + ",".join(str(p.stat().st_mtime_ns) if p.is_file() else "-" for p in paths)
+
+
+def context_for(rows, index):
+    """Only pass a short adjacent clause across a likely mid-sentence cut."""
+    def joined(left, right):
+        return (0 <= right.start_ms-left.start_ms and right.start_ms-left.end_ms <= 1500
+                and not re.search(r'[.?!。？！]["”’)]*$', left.english))
+
+    before = after = ""
+    if index and joined(rows[index-1], rows[index]):
+        before = re.split(r"[.?!。？！]\s+", rows[index-1].english)[-1][-140:]
+    if index+1 < len(rows) and joined(rows[index], rows[index+1]):
+        after = re.split(r"[.?!。？！]\s+", rows[index+1].english)[0][:140]
+    return before, after
 
 
 def translate_rows(rows, mode, previous, progress, cancelled):
     # Cache raw output. The surrounding text may have changed since the previous edit.
     sources = [r.english for r in rows]
-    raw = {s: previous[s] for s in sources if previous.get(s)}
-    pending = []
-    for source in dict.fromkeys(sources):
+    raw, pending, keys = {}, {}, []
+    for i, source in enumerate(sources):
+        before, after = context_for(rows, i) if mode.startswith("hy-") else ("", "")
+        key = json.dumps([before, source, after], ensure_ascii=False)
+        keys.append(key)
         if not re.search("[a-zA-Z]", source):
-            raw[source] = source
-        elif source not in raw:
-            pending.append(source)
+            raw[key] = source
+        elif previous.get(key):
+            raw[key] = previous[key]
+        else:
+            pending[key] = (source, before, after)
     if pending:
         with engine(mode, cancelled) as translate:
-            for j, source in enumerate(pending, 1):
+            for j, (key, (source, before, after)) in enumerate(pending.items(), 1):
                 if cancelled():
                     raise InterruptedError
                 progress(j, len(pending))
-                result = translate(model_input(source)).strip()
+                extra = {"before": before, "after": after} if before or after else {}
+                result = translate(model_input(source), **extra).strip()
                 if not result:
                     raise ValueError(f"第 {sources.index(source)+1} 段译文为空。")
-                raw[source] = result
+                raw[key] = result
     if cancelled():
         raise InterruptedError
     output = []
     for i, row in enumerate(rows):
         neighbors = " ".join(sources[max(0, i-1):i] + sources[i+1:i+2])
-        target = apply_course_terms(row.english, raw[row.english], neighbors)
+        target = apply_course_terms(row.english, raw[keys[i]], neighbors)
         output.append(replace(row, chinese=target))
     return output, raw, len(pending)
 

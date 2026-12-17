@@ -41,17 +41,19 @@ class KnowledgeCard:
     evidence: tuple[Evidence, ...]
 
 
-@lru_cache(maxsize=1)
-def train_salience_model():
+@lru_cache(maxsize=2)
+def train_salience_model(english=False):
     """Fit the selected TF-IDF/logistic baseline using Member 4's labels."""
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
 
-    with Path(__file__).with_name("salience_labels.csv").open(encoding="utf-8", newline="") as file:
+    labels = "study/labeled_data.csv" if english else "salience_labels.csv"
+    with (Path(__file__).parent / labels).open(encoding="utf-8-sig", newline="") as file:
         rows = list(DictReader(file))
     model = make_pipeline(
-        TfidfVectorizer(analyzer="char", ngram_range=(1, 2)),
+        (TfidfVectorizer(ngram_range=(1, 2), stop_words="english") if english
+         else TfidfVectorizer(analyzer="char", ngram_range=(1, 2))),
         LogisticRegression(max_iter=1000, class_weight="balanced"),
     )
     return model.fit([row["text"] for row in rows], [row["label"] for row in rows])
@@ -71,7 +73,11 @@ def generate_knowledge_cards(
         if not text or start is None or end is None or not 0 <= start < end:
             continue
         if EVENT_CUE.search(text):
-            continue
+            # A single ASR chunk can contain both a definition and an assignment.
+            sentences = re.split(r"(?<=[.!?])\s+|(?<=[。！？])", text)
+            text = " ".join(s.strip() for s in sentences if not EVENT_CUE.search(s)).strip()
+            if not text:
+                continue
         cue = IMPORTANT_CUE.search(text)
         if cue:
             reason = f"重点提示词「{cue.group()}」"
@@ -79,6 +85,12 @@ def generate_knowledge_cards(
             if train_salience_model().predict([text])[0] != "important":
                 continue
             reason = "中文重点分类模型判定，待核对"
+        elif re.search(r"[a-zA-Z]", text):
+            model = train_salience_model(english=True)
+            probabilities = dict(zip(model.classes_, model.predict_proba([text])[0]))
+            if probabilities["important"] < 0.60:
+                continue
+            reason = "英文重点分类模型判定，待核对"
         else:
             continue
         reasons.setdefault(text, reason)

@@ -43,6 +43,10 @@ class SubtitleView(QTableWidget):
         # Allow for the style's cell padding after the vertical scrollbar appears.
         return super().sizeHintForRow(row) + 12
 
+    @property
+    def rows(self):
+        return tuple(self._rows)
+
     def show_subtitles(self, rows: list[Subtitle]):
         self.clearContents()
         self._rows = rows

@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 import json
+import re
 from pathlib import Path
 from secrets import token_urlsafe
 import socket
@@ -67,10 +68,16 @@ class GeneralTranslator:
         self.address = address
         self.api_key = api_key
 
-    def translate(self, english: str) -> str:
+    def translate(self, english: str, *, before="", after="") -> str:
         if not english.strip():
             raise ValueError("英文字幕片段不能为空")
         prompt = "请将下面的英文译成简体中文，只输出译文。\n\n" + english
+        if before or after:
+            prompt = (
+                "请参考相邻的课堂上下文，把当前片段译成简体中文。只输出当前片段的译文，"
+                "不要翻译前后文或重复原文。保留数字、否定、限定词和公式。\n"
+                f"前文（仅参考）：{before}\n后文（仅参考）：{after}\n当前片段：{english}"
+            )
         request = Request(
             f"{self.address}/v1/chat/completions",
             data=json.dumps({
@@ -85,6 +92,13 @@ class GeneralTranslator:
         with self.opener.open(request, timeout=45) as response:
             choice = json.load(response)["choices"][0]
         result = (choice["message"]["content"] or "").strip()
+        if before or after:
+            # Avoid importing a deadline or quantity from the surrounding block.
+            digits = lambda text: set(re.findall(r"\d+", text))
+            leaked = (digits(before + " " + after) - digits(english)) & digits(result)
+            if (leaked or re.search(r"(?:前文|后文|当前片段|仅参考)[：:（]", result)
+                    or not result or choice["finish_reason"] == "length"):
+                return self.translate(english)
         if not result or choice["finish_reason"] == "length":
             raise ValueError("本地翻译模型返回空白或截断的字幕")
         return result

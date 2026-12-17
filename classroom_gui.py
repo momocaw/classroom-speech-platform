@@ -21,6 +21,7 @@ from live_transcription import LiveTranscriptionJob, PREVIEW_INTERVAL_SECONDS, P
 from revision_service import Revision, RevisionService
 from classroom_translation.integration import SubtitleStore, audio_key, lines_from
 from classroom_translation.panel import SubtitlePanel, TranslationJob
+from study.workspace import StudyWorkspace, recording_key
 
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -153,6 +154,16 @@ class ClassroomWindow(QWidget):
         self.open = QPushButton("打开音频", clicked=self.open_audio)
         self.transcribe = QPushButton("开始转写", clicked=self.start_transcription)
         self.knowledge_cards = QPushButton("生成知识卡", clicked=self.start_knowledge_cards)
+        self.course = QComboBox()
+        self.course.setEditable(True)
+        self.course.setAccessibleName("课程名称或编号")
+        self.course.lineEdit().setPlaceholderText("课程名称或编号")
+        self.course.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.course.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.course.setMinimumContentsLength(10)
+        self.course.setMaxVisibleItems(10)
+        self.archive = QPushButton("课程卡片", clicked=self.browse_cards)
+        self.events = QPushButton("课堂日程", clicked=self.open_events)
         self.account_button = QPushButton("登录 / 注册", clicked=self.show_account)
         self.correction_button = QPushButton("纠错与修订", clicked=self.show_correction)
         self.language = QComboBox()
@@ -185,6 +196,10 @@ class ClassroomWindow(QWidget):
         input_controls = QHBoxLayout()
         input_controls.addWidget(QLabel("录音输入"))
         input_controls.addWidget(self.microphone, 1)
+        input_controls.addWidget(QLabel("课程"))
+        input_controls.addWidget(self.course, 1)
+        input_controls.addWidget(self.archive)
+        input_controls.addWidget(self.events)
 
         transcript_controls = QHBoxLayout()
         transcript_controls.addWidget(QLabel("转写结果"))
@@ -223,6 +238,9 @@ class ClassroomWindow(QWidget):
         self.transcribe.setEnabled(idle and self.audio is not None)
         has_segments = idle and self.final_transcript is not None and bool(self.final_transcript["segments"])
         self.knowledge_cards.setEnabled(has_segments)
+        self.course.setEnabled(idle)
+        self.archive.setEnabled(idle)
+        self.events.setEnabled(idle)
         self.correction_button.setEnabled(has_segments)
         self.account_button.setEnabled(idle)
         self.tabs.setTabEnabled(1, bool(self.final_transcript and self.final_transcript["segments"]))
@@ -234,6 +252,7 @@ class ClassroomWindow(QWidget):
         self.restored = False
         self.audio_key = None
         self.audio = path
+        self.course.setCurrentText(path.stem)
         self.recording_id = uuid4().hex
         self.final_transcript = None
         self.revision_id = None
@@ -386,6 +405,7 @@ class ClassroomWindow(QWidget):
         self.restored = False
         try:
             self.audio_key = audio_key(result["audio"])
+            self.recording_id = recording_key(self.audio_key)
         except OSError:
             self.audio_key = None
         self.original_transcript = result
@@ -441,6 +461,12 @@ class ClassroomWindow(QWidget):
             self.session_token = account_dialog(self, self.auth, self.session_token)
             if self.session_token != previous_token:
                 self.subtitles.reset()
+                self.course.clear()
+                self.course.setCurrentIndex(-1)
+                if self.session_token:
+                    self.course.addItems(StudyWorkspace(self.auth, self.session_token).courses())
+                if self.audio:
+                    self.course.setCurrentText(self.audio.stem)
                 if self.restored:
                     self.set_audio(self.audio)
                     self.clock.setText("00:00")
@@ -581,8 +607,63 @@ class ClassroomWindow(QWidget):
             self.subtitles.stop.setEnabled(False)
             self.subtitles.message.setText("翻译已取消，正在释放模型。")
 
+    def study_context(self):
+        if not self.session_token:
+            self.status.setText("请先登录，再管理课程卡片和日程。")
+            return None
+        course = self.course.currentText().strip()
+        if not course:
+            self.status.setText("请填写课程名称或编号。")
+            self.course.setFocus()
+            return None
+        workspace = StudyWorkspace(self.auth, self.session_token)
+        workspace.register(course)
+        if self.course.findText(course) < 0:
+            self.course.addItem(course)
+        return workspace, course
+
+    def browse_cards(self):
+        self.subtitles.stop_audio()
+        try:
+            context = self.study_context()
+            if context:
+                from knowledge_card_dialog import KnowledgeCardDialog
+                workspace, course = context
+                cards = workspace.cards(course, self.recording_id, self.revision_id)
+                dialog = KnowledgeCardDialog(cards, self)
+                dialog.setWindowTitle(f"{course} · 课程卡片")
+                dialog.open()
+        except UI_ERRORS as exc:
+            self.show_knowledge_card_error(str(exc))
+
+    def open_events(self):
+        self.subtitles.stop_audio()
+        try:
+            context = self.study_context()
+            if not context:
+                return
+            from classroom_events.qt_dialog import EventReviewDialog
+            workspace, course = context
+            dialog = EventReviewDialog(
+                self.final_transcript or {}, self, course_id=course,
+                recording_id=self.recording_id, revision_id=self.revision_id,
+                audio_path=self.audio, database=workspace.database, data_dir=workspace.folder,
+            )
+            dialog.course.setReadOnly(True)
+            dialog.load_course()
+            if not self.final_transcript or not self.final_transcript["segments"]:
+                dialog.analyze_button.setEnabled(False)
+                dialog.status.setText("正在浏览已存日程。请先完成转写再提取新事务。")
+            dialog.exec()
+            dialog.deleteLater()
+        except UI_ERRORS as exc:
+            self.status.setText(f"无法打开日程。{exc}")
+
     def start_knowledge_cards(self):
         self.subtitles.stop_audio()
+        if self.session_token and not self.course.currentText().strip():
+            self.status.setText("请填写课程名称或编号。")
+            return
         self.job = KnowledgeCardJob(self.final_transcript, self.recording_id, self.revision_id, self)
         self.job.result_ready.connect(self.show_knowledge_cards)
         self.job.failed.connect(self.show_knowledge_card_error)
@@ -597,13 +678,23 @@ class ClassroomWindow(QWidget):
         try:
             from knowledge_card_dialog import KnowledgeCardDialog
 
+            saved = False
+            if self.session_token:
+                context = self.study_context()
+                if not context:
+                    return
+                workspace, course = context
+                translations = {row.segment_id: row.chinese for row in self.subtitles.table.rows}
+                workspace.sync_cards(course, self.recording_id, self.revision_id, cards, translations)
+                saved = True
             dialog = KnowledgeCardDialog(cards, self)
             dialog.open()
         except Exception as exc:
             LOGGER.exception("Could not open knowledge cards")
             self.show_knowledge_card_error(str(exc))
             return
-        self.status.setText(f"已生成 {len(cards)} 张知识卡")
+        self.status.setText(f"已生成 {len(cards)} 张知识卡。" +
+                            ("已保存到课程卡片。" if saved else "登录后再生成可保存到本机。"))
 
     def show_knowledge_card_error(self, error: str):
         self.status.setText(f"无法生成或显示知识卡。\n{error}")

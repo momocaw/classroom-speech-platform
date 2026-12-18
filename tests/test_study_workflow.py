@@ -1,5 +1,7 @@
 """Offline regression tests across ASR snapshots, revisions, cards and calendars."""
-from contextlib import nullcontext
+from contextlib import nullcontext, redirect_stdout
+from io import StringIO
+import json
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +13,9 @@ from PySide6.QtWidgets import QApplication
 from auth import AccessError, AuthService
 from classroom_gui import ClassroomWindow
 from classroom_events.config import Settings
+from classroom_events.cli import main as events_cli
+from classroom_events.train_event import validate_dataset
+from study.salience_core import identify_salience
 from classroom_events.integration import EventWorkflow
 from classroom_events.qt_dialog import EventReviewDialog
 from classroom_events.sqlite_repository import SQLiteEventRepository
@@ -147,6 +152,65 @@ class IntegrationTests(unittest.TestCase):
             result, _, count = translate_rows(rows, "hy-gpu", raw, lambda *_: None, lambda: False)
             self.assertEqual(count, 2)
             self.assertEqual(result[1].start_ms, 1000)
+
+    def test_member4_english_rules_and_audio_evidence(self):
+        examples = [
+            ("This concept is very important for the examination.", "important"),
+            ("Please submit your laboratory report by Friday.", "event"),
+            ("For example, a binary search tree can improve searching efficiency.", "normal"),
+            ("The cloud computing project presentation will be held next week.", "event"),
+            ("Process synchronization is essential for preventing race conditions.", "important"),
+        ]
+        for text, expected in examples:
+            self.assertEqual(identify_salience(text)["label"], expected)
+        self.assertEqual(identify_salience("The time complexity of binary search is O(log n).")["method"],
+                         "machine_learning")
+        mixed = examples[-1][0] + " The report is due this Friday."
+        cards = generate_knowledge_cards(lesson(mixed), "a", "r1")
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0].title, "Process synchronization")
+        self.assertEqual(cards[0].content, examples[-1][0])
+        self.assertEqual(cards[0].evidence[0].text, mixed)
+
+    def test_member5_dataset_validation(self):
+        path = self.folder / "labels.jsonl"
+        row = dict(text="Final exam next Tuesday.", recording_id="a", label="exam")
+        path.write_text(json.dumps(row), encoding="utf8")
+        self.assertEqual(validate_dataset(path), {"exam": 1})
+        for invalid in ([], dict(row, recording_id=""), dict(row, label=["exam"])):
+            path.write_text(json.dumps(invalid), encoding="utf8")
+            with self.assertRaises(ValueError):
+                validate_dataset(path)
+
+    def test_cli_to_desktop_and_back(self):
+        config = self.folder / "settings.json"
+        config.write_text(json.dumps({"data_dir": str(self.space.folder)}), encoding="utf8")
+        def invoke(*args):
+            with redirect_stdout(StringIO()) as output:
+                result = events_cli(["--config", str(config), "--database", str(self.space.database), *args])
+            self.assertEqual(result, 0)
+            return json.loads(output.getvalue())
+
+        transcript = lesson("Submit the report this Friday by 5 pm.")
+        path = self.folder / "input.json"
+        path.write_text(json.dumps(transcript), encoding="utf8")
+        candidates = invoke("analyze", str(path), "--course", "CS", "--recording-id", "a",
+                            "--revision-id", "r1", "--recorded-at", self.ctx["recorded_at"].isoformat())
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(invoke("events", "--course", "CS"), [])
+        dlg = EventReviewDialog(transcript, data_dir=self.space.folder, database=self.space.database,
+                                course_id="CS", recording_id="a", revision_id="r1")
+        self.addCleanup(dlg.close)
+        dlg.load_course()
+        self.assertEqual(dlg.selected().proposal_id, candidates[0]["proposal_id"])
+        dlg.acknowledge.setChecked(True)
+        with patch.object(dlg, "fail", side_effect=AssertionError):
+            dlg.confirm_selected()
+        self.assertEqual(dlg.pending.count(), 0)
+        records = invoke("events", "--course", "CS")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["starts_at"], "2026-12-18T17:00:00+08:00")
+        self.assertEqual(invoke("events", "--course", "other"), [])
 
     def test_main_window_sends_current_text_and_selected_course(self):
         with patch("classroom_gui.input_devices", return_value=[]):

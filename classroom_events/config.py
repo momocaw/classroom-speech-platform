@@ -6,7 +6,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class Settings:
-    data_dir: str = "runtime"
+    data_dir: str = "runtime/events"
     timezone_name: str = "Asia/Shanghai"
     event_duration_minutes: int = 60
 

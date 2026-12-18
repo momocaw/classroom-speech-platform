@@ -1,15 +1,17 @@
 """Member 4's salience baseline adapted to timestamped ASR results."""
 
-from csv import DictReader
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 import re
+
+from study.salience_core import identify_salience, train_salience_model
+from study.summary_core import summarize_text
 
 
 EVENT_CUE = re.compile(
     r"截止日期|考试时间|上课时间|(?:考试|测验)安排|(?:提交|上传).{0,12}(?:作业|报告)"
-    r"|\b(?:deadline|due date|exam date|exam time|submit (?:the |your )?(?:assignment|report))\b",
+    r"|\b(?:deadline|due date|exam date|exam time|submit (?:the |your )?(?:assignment|report)"
+    r"|(?:assignment|report|project|homework|quiz|exam)\s+(?:is\s+)?(?:due(?!\s+to)|scheduled for))\b",
     re.IGNORECASE,
 )
 IMPORTANT_CUE = re.compile(
@@ -19,7 +21,6 @@ IMPORTANT_CUE = re.compile(
     re.IGNORECASE,
 )
 NORMAL_CUE = re.compile(r"例如|比如|帮助大家理解|我们来看|举个例子")
-HAN = re.compile(r"[\u3400-\u9fff]")
 
 
 @dataclass(frozen=True)
@@ -39,24 +40,6 @@ class KnowledgeCard:
     content: str
     reason: str
     evidence: tuple[Evidence, ...]
-
-
-@lru_cache(maxsize=2)
-def train_salience_model(english=False):
-    """Fit the selected TF-IDF/logistic baseline using Member 4's labels."""
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.pipeline import make_pipeline
-
-    labels = "study/labeled_data.csv" if english else "salience_labels.csv"
-    with (Path(__file__).parent / labels).open(encoding="utf-8-sig", newline="") as file:
-        rows = list(DictReader(file))
-    model = make_pipeline(
-        (TfidfVectorizer(ngram_range=(1, 2), stop_words="english") if english
-         else TfidfVectorizer(analyzer="char", ngram_range=(1, 2))),
-        LogisticRegression(max_iter=1000, class_weight="balanced"),
-    )
-    return model.fit([row["text"] for row in rows], [row["label"] for row in rows])
 
 
 def generate_knowledge_cards(
@@ -81,24 +64,23 @@ def generate_knowledge_cards(
         cue = IMPORTANT_CUE.search(text)
         if cue:
             reason = f"重点提示词「{cue.group()}」"
-        elif not NORMAL_CUE.search(text) and HAN.search(text):
-            if train_salience_model().predict([text])[0] != "important":
-                continue
-            reason = "中文重点分类模型判定，待核对"
-        elif re.search(r"[a-zA-Z]", text):
-            model = train_salience_model(english=True)
-            probabilities = dict(zip(model.classes_, model.predict_proba([text])[0]))
-            if probabilities["important"] < 0.60:
-                continue
-            reason = "英文重点分类模型判定，待核对"
-        else:
+        elif NORMAL_CUE.search(text):
             continue
+        else:
+            decision = identify_salience(text)
+            if decision["label"] != "important":
+                continue
+            reason = decision["reason"]
         reasons.setdefault(text, reason)
         grouped.setdefault(text, []).append(Evidence(
             recording_id, revision_id, f"{revision_id}:{index}",
             audio_path, start, end, original,
         ))
-    return [
-        KnowledgeCard(text if len(text) <= 32 else text[:32] + "…", text, reasons[text], tuple(evidence))
-        for text, evidence in grouped.items()
-    ]
+    cards = []
+    for text, evidence in grouped.items():
+        title = summarize_text(text)["title"]
+        if title == "Untitled Knowledge":
+            title = text
+        cards.append(KnowledgeCard(title if len(title) <= 32 else title[:32] + "…",
+                                   text, reasons[text], tuple(evidence)))
+    return cards

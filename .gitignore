@@ -4,6 +4,13 @@
 /12_*/
 /models/
 /recordings/
+/runtime/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.pkl
+*.ics
+*.log
 /data/
 /samples/
 /*.pdf

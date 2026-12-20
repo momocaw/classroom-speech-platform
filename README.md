@@ -6,7 +6,7 @@
 
 ## 组员快速开始
 
-请在 `codex/team-integration` 分支的项目根目录运行。首次使用先按[本地运行](#本地运行)安装依赖。在已激活的 Python 环境中执行以下命令。
+从 GitHub 克隆或下载默认分支 `main`，进入含有 `classroom_gui.py` 的项目根目录。首次使用请按[本地运行](#本地运行)创建环境、安装依赖并启动。已配置好环境的组员可直接在该环境中运行以下命令。
 
 ```powershell
 python download_models.py
@@ -61,11 +61,12 @@ python classroom_gui.py
 
 ### 联调测试
 
-在已配置依赖的项目根目录执行。第二条命令使用临时数据库，静音回听，检查时间戳、最后一段播放及再次打开是否复用译文。可按已安装的模型删减模式名，或改用 `opus-cpu` 和 `hy-cpu`。
+在已激活项目环境的根目录执行。下列命令安装测试依赖，运行全组自动化测试，再用默认下载的 OPUS-MT 课程版做桌面联调。脚本使用临时账号，模拟模型缺失和恢复，检查字幕、静音回听、知识卡、日程候选及再次打开时的译文复用。已安装完整模型且有可用 GPU 时可将最后的 `opus-cpu` 改为 `opus-gpu hy-gpu`。
 
 ```powershell
-python -m unittest discover -s tests -v
-python verify_subtitles.py .\classroom_translation\data\mit6006-dfs-demo.wav --modes opus-gpu hy-gpu
+python -m pip install -r requirements-test.txt
+python -m pytest -q tests
+python verify_subtitles.py .\classroom_translation\data\mit6006-dfs-demo.wav --workflow --modes opus-cpu
 ```
 
 ## 本地运行

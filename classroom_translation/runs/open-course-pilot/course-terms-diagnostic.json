@@ -1,0 +1,415 @@
+{
+  "purpose": "Retrospective diagnostic on previously inspected evaluation sentences, not a fresh generalization test.",
+  "comparison_labels": {
+    "baseline_zh": "v2_model",
+    "adapted_zh": "v2_model_plus_glossary"
+  },
+  "summary": {
+    "checks": 43,
+    "baseline_hits": 27,
+    "adapted_hits": 30,
+    "changed_sentences": 6
+  },
+  "entries": [
+    {
+      "id": "mit-6033-l18-01",
+      "recording_id": "mit-6033-l18",
+      "en": "A distributed database transaction can perform work on more than one server.",
+      "reference_zh": "分布式数据库事务可以在多台服务器上执行操作。",
+      "baseline_zh": "分布式数据库事务可以在不止一个服务器上执行工作。",
+      "adapted_zh": "分布式数据库事务可以在不止一个服务器上执行工作。",
+      "checks": [
+        [
+          "事务"
+        ],
+        [
+          "服务器"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6033-l18-02",
+      "recording_id": "mit-6033-l18",
+      "en": "Two-phase commit lets multiple machines agree on whether to commit or abort a transaction.",
+      "reference_zh": "两阶段提交让多台机器就提交还是中止事务达成一致。",
+      "baseline_zh": "两阶段承诺让多个机器就是否实施或中止事务达成一致。",
+      "adapted_zh": "两阶段提交让多个机器就是否实施或中止事务达成一致。",
+      "checks": [
+        [
+          "两阶段提交",
+          "二阶段提交",
+          "双阶段提交"
+        ],
+        [
+          "事务"
+        ],
+        [
+          "中止",
+          "终止",
+          "撤销",
+          "取消",
+          "放弃"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 3
+    },
+    {
+      "id": "mit-6033-l18-03",
+      "recording_id": "mit-6033-l18",
+      "en": "The coordinator waits until every worker has entered the prepared state.",
+      "reference_zh": "协调者会等待所有工作节点都进入已准备状态。",
+      "baseline_zh": "协调员等待每个工人进入准备状态。",
+      "adapted_zh": "协调员等待每个工人进入准备状态。",
+      "checks": [
+        [
+          "协调者",
+          "协调器",
+          "协调员",
+          "协调方",
+          "协调节点"
+        ],
+        [
+          "准备"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6033-l18-04",
+      "recording_id": "mit-6033-l18",
+      "en": "Before the commit point, the coordinator can still abort the distributed transaction.",
+      "reference_zh": "在提交点之前，协调者仍然可以中止分布式事务。",
+      "baseline_zh": "在承诺点之前,协调员仍然可以中止分配事务。",
+      "adapted_zh": "在提交点之前,协调员仍然可以中止分配事务。",
+      "checks": [
+        [
+          "事务"
+        ],
+        [
+          "提交"
+        ],
+        [
+          "中止",
+          "终止",
+          "撤销",
+          "取消",
+          "放弃"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 3
+    },
+    {
+      "id": "mit-6033-l18-05",
+      "recording_id": "mit-6033-l18",
+      "en": "After recording the commit decision, the coordinator must not abort the transaction.",
+      "reference_zh": "记录提交决定后，协调者不能中止该事务。",
+      "baseline_zh": "在记录承诺决定后,协调员不得中止事务。",
+      "adapted_zh": "在记录提交决定后,协调员不得中止事务。",
+      "checks": [
+        [
+          "事务"
+        ],
+        [
+          "不能",
+          "不得",
+          "不应",
+          "不可以"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6033-l18-06",
+      "recording_id": "mit-6033-l18",
+      "en": "Following a crash, a coordinator can resend its commit messages to workers.",
+      "reference_zh": "协调者在崩溃恢复后，可以重新向工作节点发送提交消息。",
+      "baseline_zh": "崩溃后, 协调员可以将其承诺信息重新发送给员工 。",
+      "adapted_zh": "崩溃后, 协调员可以将其提交信息重新发送给员工 。",
+      "checks": [
+        [
+          "重发",
+          "重新发送",
+          "再次发送"
+        ],
+        [
+          "提交"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6033-l18-07",
+      "recording_id": "mit-6033-l18",
+      "en": "Replication can improve availability, but the copies still need to remain consistent.",
+      "reference_zh": "复制可以提高可用性，但各副本仍需保持一致。",
+      "baseline_zh": "复制可以改进供应,但副本仍需要保持一致。",
+      "adapted_zh": "复制可以改进供应,但副本仍需要保持一致。",
+      "checks": [
+        [
+          "可用性"
+        ],
+        [
+          "一致"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "mit-6172-l15-01",
+      "recording_id": "mit-6172-l15",
+      "en": "A cache-oblivious algorithm does not need to know the size of the cache in advance.",
+      "reference_zh": "缓存无关算法无需事先知道缓存容量。",
+      "baseline_zh": "缓存明显算法不需要事先知道缓存的大小 。",
+      "adapted_zh": "缓存明显算法不需要事先知道缓存的大小 。",
+      "checks": [
+        [
+          "缓存",
+          "高速缓存"
+        ],
+        [
+          "不需要",
+          "无需",
+          "不必",
+          "无须"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6172-l15-02",
+      "recording_id": "mit-6172-l15",
+      "en": "We will compare different ways to organize the stencil computation in the heat diffusion example.",
+      "reference_zh": "我们会比较热扩散示例中组织模板计算的不同方式。",
+      "baseline_zh": "我们将比较在热扩散示例中组织 Stencils 计算的不同方式。",
+      "adapted_zh": "我们将比较在热扩散示例中组织 Stencils 计算的不同方式。",
+      "checks": [
+        [
+          "热扩散",
+          "热量扩散",
+          "热传播"
+        ],
+        [
+          "模板",
+          "网格模板"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "mit-6172-l15-03",
+      "recording_id": "mit-6172-l15",
+      "en": "A three-point stencil uses values from neighboring positions to update the current point.",
+      "reference_zh": "三点模板使用相邻位置的数值来更新当前点。",
+      "baseline_zh": "三点的 stencil 使用邻接位置的值来更新当前点 。",
+      "adapted_zh": "三点的 stencil 使用邻接位置的值来更新当前点 。",
+      "checks": [
+        [
+          "三点",
+          "3点",
+          "3个点"
+        ],
+        [
+          "相邻",
+          "邻近",
+          "邻居"
+        ],
+        [
+          "更新"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6172-l15-04",
+      "recording_id": "mit-6172-l15",
+      "en": "A way of restructuring the computation can change how often it misses in the cache.",
+      "reference_zh": "重组计算的方式会改变缓存未命中的频率。",
+      "baseline_zh": "重组计算的方法可以改变它在缓存中经常失手的情况。",
+      "adapted_zh": "重组计算的方法可以改变它在缓存中经常失手的情况。",
+      "checks": [
+        [
+          "缓存",
+          "高速缓存"
+        ],
+        [
+          "未命中",
+          "失效",
+          "缺失"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "mit-6172-l15-05",
+      "recording_id": "mit-6172-l15",
+      "en": "The lecture also considers how the stencil can be computed in parallel using Cilk.",
+      "reference_zh": "本讲还讨论了如何用 Cilk 并行执行模板计算。",
+      "baseline_zh": "讲座还考虑了如何使用Cilk平行计算标准。",
+      "adapted_zh": "讲座还考虑了如何使用Cilk平行计算标准。",
+      "checks": [
+        [
+          "Cilk"
+        ],
+        [
+          "并行"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "mit-6006-l10-01",
+      "recording_id": "mit-6006-l10",
+      "en": "Depth-first search follows a branch until it cannot discover another vertex along that branch.",
+      "reference_zh": "深度优先搜索沿一条分支前进，直到无法沿该分支发现下一个顶点。",
+      "baseline_zh": "深度优先搜索跟随分支,直到无法在该分支上发现另一个顶点。",
+      "adapted_zh": "深度优先搜索跟随分支,直到无法在该分支上发现另一个顶点。",
+      "checks": [
+        [
+          "深度优先"
+        ],
+        [
+          "顶点",
+          "节点",
+          "结点"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6006-l10-02",
+      "recording_id": "mit-6006-l10",
+      "en": "If an edge leads to an undiscovered vertex, the search can visit that vertex recursively.",
+      "reference_zh": "如果一条边通往尚未发现的顶点，搜索可以递归访问它。",
+      "baseline_zh": "如果边缘导致未发现顶点,搜索可以递归访问顶点。",
+      "adapted_zh": "如果边导致未发现顶点,搜索可以递归访问顶点。",
+      "checks": [
+        [
+          "一条边",
+          "边通向",
+          "边通往",
+          "边连接",
+          "某条边",
+          "边指向",
+          "条边"
+        ],
+        [
+          "递归"
+        ],
+        [
+          "顶点",
+          "节点",
+          "结点"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "mit-6006-l10-03",
+      "recording_id": "mit-6006-l10",
+      "en": "The parent pointers record the tree built by depth-first search.",
+      "reference_zh": "父节点指针记录了深度优先搜索构建的树。",
+      "baseline_zh": "母指针记录通过深度搜索构建的树。",
+      "adapted_zh": "母指针记录通过深度搜索构建的树。",
+      "checks": [
+        [
+          "父",
+          "双亲"
+        ],
+        [
+          "深度优先"
+        ],
+        [
+          "树"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "mit-6006-l10-04",
+      "recording_id": "mit-6006-l10",
+      "en": "In a directed acyclic graph, every edge points forward in a topological ordering.",
+      "reference_zh": "在有向无环图的拓扑序中，每条边都指向排序靠后的顶点。",
+      "baseline_zh": "在有方向的环状图中,每个边点都按地形顺序向前。",
+      "adapted_zh": "在有方向的环状图中,每个边点都按地形顺序向前。",
+      "checks": [
+        [
+          "有向无环"
+        ],
+        [
+          "拓扑"
+        ],
+        [
+          "每条边",
+          "每一条边",
+          "所有边"
+        ]
+      ],
+      "baseline_hits": 0,
+      "adapted_hits": 0
+    },
+    {
+      "id": "mit-6006-l10-05",
+      "recording_id": "mit-6006-l10",
+      "en": "An edge back to an ancestor can provide evidence of a directed cycle.",
+      "reference_zh": "一条指向祖先的回边可以证明图中有有向环。",
+      "baseline_zh": "返回祖先的边缘可以提供直接循环的证据。",
+      "adapted_zh": "返回祖先的边可以提供直接循环的证据。",
+      "checks": [
+        [
+          "祖先",
+          "祖辈"
+        ],
+        [
+          "有向环",
+          "有向循环",
+          "有向回路"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "mit-6006-l10-06",
+      "recording_id": "mit-6006-l10",
+      "en": "A complete depth-first search can start again at another vertex when some vertices are still unvisited.",
+      "reference_zh": "如果仍有顶点未访问，完整的深度优先搜索可以从另一个顶点重新开始。",
+      "baseline_zh": "当一些顶点尚未访问时, 完全的深度第一搜索可以从另一个顶点开始 。",
+      "adapted_zh": "当一些顶点尚未访问时, 完全的深度第一搜索可以从另一个顶点开始 。",
+      "checks": [
+        [
+          "深度优先"
+        ],
+        [
+          "顶点",
+          "节点",
+          "结点"
+        ],
+        [
+          "未访问",
+          "尚未访问",
+          "没有访问",
+          "没有被访问",
+          "未被访问"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    }
+  ]
+}

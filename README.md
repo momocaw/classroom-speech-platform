@@ -4,6 +4,29 @@
 
 五人合并版统一从 `classroom_gui.py` 启动。首次运行请先按[本地运行](#本地运行)和[离线模型](#离线模型)配置环境。各成员的代码位置、复测命令和限制见[全组验收记录](TEAM_INTEGRATION.md)。
 
+## 组员快速开始
+
+请在 `codex/team-integration` 分支的项目根目录运行。首次使用先按[本地运行](#本地运行)安装依赖。在已激活的 Python 环境中执行以下命令。
+
+```powershell
+python download_models.py
+python classroom_gui.py
+```
+
+默认约下载 1.29 GB，安装 Whisper Small 和 OPUS-MT 英中基座，并将仓库内的第三轮适配权重复制到本机 `models/`。点击 **示例录音 → 开始转写 → 双语字幕**，选择 **OPUS-MT 课程版 · CPU**，点击 **生成双语字幕**。如需使用 Hy-MT2 等其他组合，下表列出安装命令。
+
+| 用途 | 命令 |
+|---|---|
+| 安装两套翻译及识别模型，含 Windows x64 Vulkan 运行文件，共约 2.46 GB 下载量 | `python download_models.py --profile all` |
+| 仅安装 Whisper 和 Hy-MT2，含 Windows x64 Vulkan 运行文件 | `python download_models.py --profile hy` |
+| 只做翻译训练，安装 OPUS-MT 和第三轮适配权重 | `python download_models.py --profile opus` |
+| 已有基座，仅从仓库复制第三轮适配权重 | `python download_models.py --profile adapter` |
+| 离线校验默认配置或完整配置 | `python download_models.py --check` 或 `python download_models.py --profile all --check` |
+
+脚本只用 Python 标准库。配置和权重来自 Hugging Face 或 ModelScope，Windows 运行包来自 llama.cpp 的 GitHub Releases。每个文件按 [SHA-256 清单](model_checksums.json)校验，已有正确文件会跳过，失败时重新运行即可。遇到同名但内容不同的文件会保留原件并报错，请先自行备份并移出冲突文件。可用 `--dir` 指定独立下载目录，主程序仍从项目的 `models/` 读取。文件检查不测试显卡驱动或推理功能。
+
+三轮训练、数据来源及复现命令见[翻译实验记录](classroom_translation/EXPERIMENTS.md)。新版术语评测和限制见[课堂复测](VALIDATION.md)。
+
 ## 双语字幕联调
 
 运行入口为 `classroom_gui.py`。在主窗口打开英语录音，选择英语并点击 **开始转写**。完成后进入 **双语字幕**，选择本地模型，点击 **生成双语字幕**。点击字幕行或按回车可回听原片段。录音期间只显示实时转写，翻译使用停止后生成的最终稿。
@@ -34,7 +57,7 @@
 | OPUS-MT | 将 [英中模型](https://modelscope.cn/models/Helsinki-NLP/opus-mt-en-zh) 的 PyTorch 权重、词表、配置及两个 spm 文件放入 `models/opus-mt-en-zh/`。将第三轮适配权重放在 `models/classroom_adapter.safetensors` 可启用课程版。无适配权重时使用基础版。GPU 模式需要 CUDA 版 PyTorch。 |
 | Hy-MT2 | 将 [Q4_K_M 权重](https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT2-1.8B-GGUF) 放到 `models/Hy-MT2-1.8B-Q4_K_M.gguf`。把 [llama.cpp b13045](https://github.com/ggml-org/llama.cpp/releases/tag/b13045) 的 Windows Vulkan 包解压到 `models/llama-vulkan/`，保留 llama-server.exe 和同目录 DLL。GPU 模式使用 Vulkan0。 |
 
-模型、个人录音、演示录音和数据库均在 Git 忽略范围内。本机的 **示例录音** 取自 MIT OpenCourseWare 的 [6.006 第 10 讲](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/)，Justin Solomon 授课，截取 01:13.660 至 02:00.240 转为单声道 WAV，仅用于课程演示，遵循 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。其他电脑可直接打开自己的英语音频。
+基础模型、个人录音和数据库保存在本机。仓库附带的 **示例录音** 取自 MIT OpenCourseWare 的 [6.006 第 10 讲](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/)，Justin Solomon 授课，截取 01:13.660 至 02:00.240 转为单声道 WAV，按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 分享，仅用于非商业课程演示。
 
 ### 联调测试
 
@@ -53,7 +76,7 @@ python verify_subtitles.py .\classroom_translation\data\mit6006-dfs-demo.wav --m
 py -3.13 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install 'torch==2.9.1'
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-& .\.venv\Scripts\hf.exe download openai/whisper-small --revision 973afd24965f72e36ca33b3055d56a652f456b4d --local-dir models/whisper-small --include '*.json' '*.txt' 'model.safetensors'
+& .\.venv\Scripts\python.exe .\download_models.py
 & .\.venv\Scripts\python.exe .\classroom_gui.py
 ```
 

@@ -33,6 +33,11 @@ venv/
 *.ogg
 *.opus
 *.safetensors
+!classroom_translation/runs/classroom-pilot/classroom_adapter.safetensors
+!classroom_translation/runs/open-course-pilot/classroom_adapter.safetensors
+!classroom_translation/runs/technical-pilot/classroom_adapter.safetensors
+!classroom_translation/data/mit6006-dfs-demo.wav
+/classroom_translation/runs/*-reproduction/
 *.ckpt
 *.pt
 *.pth

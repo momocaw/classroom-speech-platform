@@ -1,0 +1,216 @@
+{
+  "settings": {
+    "model_dir": "models/opus-mt-en-zh",
+    "train": "classroom_translation/data/train.jsonl",
+    "eval": "classroom_translation/data/eval.jsonl",
+    "output": "classroom_translation/runs/classroom-pilot",
+    "device": "cpu",
+    "threads": 6,
+    "batch_size": 2,
+    "steps": 16,
+    "learning_rate": 0.0001,
+    "seed": 42
+  },
+  "device": "cpu",
+  "torch_version": "2.9.1+cpu",
+  "train_pairs": 11,
+  "eval_pairs": 7,
+  "trainable_parameters": 1050624,
+  "total_parameters": 77943296,
+  "training_seconds": 1.28,
+  "training_loss": [
+    1.09763,
+    2.8157,
+    2.52588,
+    1.79434,
+    1.8516,
+    1.39193,
+    1.37289,
+    0.96161,
+    2.77258,
+    2.33378,
+    1.63108,
+    1.93436,
+    0.96646,
+    2.12671,
+    1.21388,
+    1.89875
+  ],
+  "literal_check_summary": {
+    "checks": 20,
+    "baseline_hits": 17,
+    "adapted_hits": 17,
+    "changed_sentences": 3
+  },
+  "comparison": [
+    {
+      "id": "classroom-eval-01",
+      "recording_id": "classroom-eval",
+      "en": "In relation to page 15, we can consider how to represent things in a different way.",
+      "reference_zh": "结合第 15 页，我们可以考虑如何用另一种方式表示这些内容。",
+      "baseline_zh": "关于第15页,我们可以考虑如何以不同的方式代表事物。",
+      "adapted_zh": "关于第15页,我们可以考虑如何以不同的方式表达问题。",
+      "checks": [
+        [
+          "15页",
+          "第十五页"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1
+    },
+    {
+      "id": "classroom-eval-02",
+      "recording_id": "classroom-eval",
+      "en": "Consider the labels and IDs for nodes and edges.",
+      "reference_zh": "请考虑节点和边的标签与标识符。",
+      "baseline_zh": "考虑一下节点和边缘的标签和 ID 。",
+      "adapted_zh": "考虑一下节点和边缘的标签和 ID 。",
+      "checks": [
+        [
+          "节点",
+          "结点"
+        ],
+        [
+          "边的",
+          "边与",
+          "边及",
+          "边、",
+          "边和",
+          "边。",
+          "边，"
+        ],
+        [
+          "标签",
+          "标记"
+        ],
+        [
+          "标识符",
+          "id",
+          "编号"
+        ]
+      ],
+      "baseline_hits": 3,
+      "adapted_hits": 3
+    },
+    {
+      "id": "classroom-eval-03",
+      "recording_id": "classroom-eval",
+      "en": "I'm not going to expect you to be able to do SQL queries in Neo4j.",
+      "reference_zh": "我不要求大家会在 Neo4j 中执行 SQL 查询。",
+      "baseline_zh": "我不会指望你能在Neo4j做SQL查询",
+      "adapted_zh": "我不会指望你能在Neo4j做SQL查询",
+      "checks": [
+        [
+          "Neo4j"
+        ],
+        [
+          "SQL"
+        ],
+        [
+          "不要求",
+          "不指望",
+          "不期待",
+          "不期望",
+          "不奢望",
+          "没指望",
+          "不会指望",
+          "不会期望",
+          "并不希望",
+          "不是要你"
+        ]
+      ],
+      "baseline_hits": 3,
+      "adapted_hits": 3
+    },
+    {
+      "id": "classroom-eval-04",
+      "recording_id": "classroom-eval",
+      "en": "Neo4j has features such as consistency and transactions.",
+      "reference_zh": "Neo4j 的特性包括一致性和事务支持。",
+      "baseline_zh": "Neo4j具有一致性和交易等特征。",
+      "adapted_zh": "Neo4j具有一致性和交易等特征。",
+      "checks": [
+        [
+          "Neo4j"
+        ],
+        [
+          "一致性"
+        ],
+        [
+          "事务"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "classroom-eval-05",
+      "recording_id": "classroom-eval",
+      "en": "In terms of consistency, they operate on connected nodes and do not usually support distribution across different servers.",
+      "reference_zh": "在一致性方面，它们在相互连接的节点上运行，一般不支持跨服务器分布。",
+      "baseline_zh": "在一致性方面,它们利用连接的节点运作,通常不支持不同服务器的分布。",
+      "adapted_zh": "在一致性方面,它们利用连接的节点运作,通常不支持在不同服务器的分布。",
+      "checks": [
+        [
+          "一致性"
+        ],
+        [
+          "节点",
+          "结点"
+        ],
+        [
+          "服务器"
+        ],
+        [
+          "不支持",
+          "通常不",
+          "一般不"
+        ]
+      ],
+      "baseline_hits": 4,
+      "adapted_hits": 4
+    },
+    {
+      "id": "classroom-eval-06",
+      "recording_id": "classroom-eval",
+      "en": "Within a single server, the data is always consistent.",
+      "reference_zh": "在同一台服务器内，数据始终保持一致。",
+      "baseline_zh": "在单一服务器内,数据总是一致的。",
+      "adapted_zh": "在单一服务器中,数据总是一致的。",
+      "checks": [
+        [
+          "服务器"
+        ],
+        [
+          "一致"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    },
+    {
+      "id": "classroom-eval-07",
+      "recording_id": "classroom-eval",
+      "en": "Before changing any nodes or adding relationships, we have to start a transaction.",
+      "reference_zh": "在修改任何节点或添加关系之前，我们必须先开启事务。",
+      "baseline_zh": "在改变任何节点或添加关系之前,我们必须开始一项交易。",
+      "adapted_zh": "在改变任何节点或添加关系之前,我们必须开始一项交易。",
+      "checks": [
+        [
+          "节点",
+          "结点"
+        ],
+        [
+          "关系"
+        ],
+        [
+          "事务"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2
+    }
+  ],
+  "literal_check_note": "图数据库术语 edge 用包含词界的短语检查，避免把“边缘”计为命中。仅重算评测，模型训练和生成结果不变。"
+}

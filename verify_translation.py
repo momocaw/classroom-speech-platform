@@ -58,7 +58,7 @@ def score(course, samples):
     return dict(hits=hits, total=total, source_retained=spoken)
 
 
-def run(folder, names, baseline=False):
+def run(folder, names, baseline=False, holdout=False):
     start = monotonic()
     with engine("hy-gpu", lambda: False) as translate:
         @contextmanager
@@ -66,13 +66,14 @@ def run(folder, names, baseline=False):
             yield translate
         with patch("classroom_translation.integration.engine", reuse):
             for name in names:
-                output = folder / (name + ("-baseline.json" if baseline else "-mt.json"))
-                path = folder / (name+".json" if name == "long" else name+"-scores.json")
+                prefix = name + ("-holdout" if holdout else "")
+                output = folder / (prefix + ("-baseline.json" if baseline else "-mt.json"))
+                path = folder / (name+".json" if name == "long" else prefix+"-scores.json")
                 samples = json.loads(path.read_text(encoding="utf-8"))
                 if name == "long":
                     samples = [samples]
                 else:
-                    assert len(samples) == 30
+                    assert len(samples) == (6 if holdout else 30)
                 for i, sample in enumerate(samples):
                     sample.setdefault("duration_s", sample["segments"][-1]["end_s"])
                     rows = lines_from(sample)
@@ -96,7 +97,11 @@ def run(folder, names, baseline=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--names", nargs="+", choices=["math", "econ", "long"], default=["long", "math", "econ"])
+    parser.add_argument("--names", nargs="+", choices=["math", "econ", "long"])
+    parser.add_argument("--holdout", action="store_true", help="使用另取的两门课共 12 段")
     parser.add_argument("--baseline", action="store_true", help="Use the same model without cross-segment prompts")
     args = parser.parse_args()
-    run(args.folder, args.names, args.baseline)
+    names = args.names or (["math", "econ"] if args.holdout else ["long", "math", "econ"])
+    if args.holdout and "long" in names:
+        parser.error("--holdout 与 long 不能同时使用")
+    run(args.folder, names, args.baseline, args.holdout)

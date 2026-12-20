@@ -1,0 +1,1196 @@
+{
+  "comparison": [
+    "round 2 / original glossary",
+    "round 3 / extended glossary"
+  ],
+  "translation_sets": {
+    "technical-eval": {
+      "note": "Twenty AI-authored held-out sentences. The glossary was extended after diagnostics. report.json records raw fixed-checkpoint metrics without glossary.",
+      "summary": {
+        "checks": 57,
+        "baseline_hits": 41,
+        "adapted_hits": 45,
+        "changed_sentences": 11
+      },
+      "entries": [
+        {
+          "id": "synthetic-eval-01",
+          "recording_id": "synthetic-technical-eval",
+          "en": "Drop the outgoing directed edges before removing the vertex.",
+          "reference_zh": "先删除从该顶点出发的有向边，再删除这个顶点。",
+          "baseline_zh": "在删除顶点之前,先放下向外方向边。",
+          "adapted_zh": "在删除顶点之前,先放下向外向向边。",
+          "checks": [
+            [
+              "有向边"
+            ],
+            [
+              "顶点",
+              "结点"
+            ],
+            [
+              "之前",
+              "再",
+              "先"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-02",
+          "recording_id": "synthetic-technical-eval",
+          "en": "A path containing two undirected edges can be followed in reverse.",
+          "reference_zh": "一条包含两条无向边的路径可以反向行走。",
+          "baseline_zh": "包含两个未定向边的路径可以反向跟踪 。",
+          "adapted_zh": "包含两个无向边的路径可以反向跟踪。",
+          "checks": [
+            [
+              "无向边"
+            ],
+            [
+              "反向",
+              "逆向",
+              "倒",
+              "相反",
+              "反方向"
+            ],
+            [
+              "两",
+              "二",
+              "2"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 3
+        },
+        {
+          "id": "synthetic-eval-03",
+          "recording_id": "synthetic-technical-eval",
+          "en": "The adjacency list only stores actual neighbors.",
+          "reference_zh": "邻接表只存储实际存在的邻居节点。",
+          "baseline_zh": "邻里名单只包含真正的邻居",
+          "adapted_zh": "邻里名单只包含真正的邻居。",
+          "checks": [
+            [
+              "邻接表",
+              "邻接列表"
+            ],
+            [
+              "只",
+              "仅"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "synthetic-eval-04",
+          "recording_id": "synthetic-technical-eval",
+          "en": "A stack can replace recursion when implementing depth-first search.",
+          "reference_zh": "实现深度优先搜索时，可以用栈代替递归。",
+          "baseline_zh": "执行深度优先搜索时, 堆叠可以替换递归 。",
+          "adapted_zh": "执行深度优先搜索时, 堆叠可以替换递归 。",
+          "checks": [
+            [
+              "深度优先搜索",
+              "深度优先查找"
+            ],
+            [
+              "栈"
+            ],
+            [
+              "递归"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-05",
+          "recording_id": "synthetic-technical-eval",
+          "en": "Breadth-first search reports the distance in edges from the source vertex.",
+          "reference_zh": "广度优先搜索会给出离源顶点的距离，以边数计。",
+          "baseline_zh": "Breadth- first search 报告了源顶点边的距离 。",
+          "adapted_zh": "Breadth- first search 报告源顶点边边的距离。",
+          "checks": [
+            [
+              "广度优先搜索",
+              "广度优先查找"
+            ],
+            [
+              "顶点",
+              "结点"
+            ],
+            [
+              "边"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-06",
+          "recording_id": "synthetic-technical-eval",
+          "en": "Please keep your notes away from the edge of the table.",
+          "reference_zh": "请把笔记放在离桌子边缘远一点的地方。",
+          "baseline_zh": "请不要把笔记放在桌子边上",
+          "adapted_zh": "请不要把笔记放在桌子边上",
+          "checks": [
+            [
+              "桌"
+            ],
+            [
+              "边缘",
+              "边上",
+              "边沿"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-07",
+          "recording_id": "synthetic-technical-eval",
+          "en": "After a cache miss, the CPU fetches the missing cache line.",
+          "reference_zh": "缓存未命中后，CPU 会取回缺失的缓存行。",
+          "baseline_zh": "缓存错误后, CPU会获取缺失缓存行 。",
+          "adapted_zh": "缓存未执行后, CPU会获取缺失缓存行 。",
+          "checks": [
+            [
+              "缓存未命中",
+              "高速缓存未命中",
+              "缓存失效"
+            ],
+            [
+              "CPU",
+              "处理器"
+            ],
+            [
+              "缓存行"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-08",
+          "recording_id": "synthetic-technical-eval",
+          "en": "Do not refresh the counter on every cache hit.",
+          "reference_zh": "不要在每次缓存命中时刷新计数器。",
+          "baseline_zh": "不要在每一个缓存被击中时刷新计数器 。",
+          "adapted_zh": "不要在每一个缓存命中更新计数器 。",
+          "checks": [
+            [
+              "缓存命中"
+            ],
+            [
+              "不要",
+              "别",
+              "不能",
+              "不应"
+            ],
+            [
+              "计数器"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 3
+        },
+        {
+          "id": "synthetic-eval-09",
+          "recording_id": "synthetic-technical-eval",
+          "en": "Write-back caches reduce the number of writes to memory.",
+          "reference_zh": "回写缓存可减少写入内存的次数。",
+          "baseline_zh": "回写缓存会减少写入内存的次数 。",
+          "adapted_zh": "回写缓存会减少写入内存的次数 。",
+          "checks": [
+            [
+              "回写缓存",
+              "写回缓存"
+            ],
+            [
+              "减少",
+              "降低"
+            ],
+            [
+              "内存",
+              "主存"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "synthetic-eval-10",
+          "recording_id": "synthetic-technical-eval",
+          "en": "With a write-through cache, this value is already in main memory.",
+          "reference_zh": "使用直写缓存时，这个值已经在主存里了。",
+          "baseline_zh": "使用写通缓存, 此值已经在主内存中 。",
+          "adapted_zh": "使用写通缓存, 此值已经在主内存中 。",
+          "checks": [
+            [
+              "直写缓存",
+              "写直达缓存",
+              "写穿透缓存"
+            ],
+            [
+              "主存",
+              "主内存",
+              "主记忆"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "synthetic-eval-11",
+          "recording_id": "synthetic-technical-eval",
+          "en": "An aborted database transaction must not leave partial changes behind.",
+          "reference_zh": "已中止的数据库事务不能留下仅执行了一部分的更改。",
+          "baseline_zh": "已中止的数据库事务不能留下部分更改 。",
+          "adapted_zh": "已中止的数据库事务不能留下部分更改 。",
+          "checks": [
+            [
+              "事务"
+            ],
+            [
+              "中止",
+              "终止",
+              "取消",
+              "已回滚"
+            ],
+            [
+              "不能",
+              "不可",
+              "不应",
+              "不得",
+              "一定不能"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "synthetic-eval-12",
+          "recording_id": "synthetic-technical-eval",
+          "en": "A timeout can occur after the prepare phase of two-phase commit.",
+          "reference_zh": "两阶段提交在准备阶段结束后也可能超时。",
+          "baseline_zh": "在分两个阶段作出承诺的准备阶段之后,可以暂停执行。",
+          "adapted_zh": "在两阶段提交的准备阶段之后可以暂停。",
+          "checks": [
+            [
+              "两阶段提交",
+              "二阶段提交"
+            ],
+            [
+              "准备阶段"
+            ],
+            [
+              "超时"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-13",
+          "recording_id": "synthetic-technical-eval",
+          "en": "The participant cannot know the commit decision until it receives the message.",
+          "reference_zh": "参与者收到消息前，无法知道提交决定。",
+          "baseline_zh": "参与者在收到通知之前不能知道实施决定。",
+          "adapted_zh": "参与者在收到通知之前不能知道做出的提交决定。",
+          "checks": [
+            [
+              "提交决定",
+              "提交决策"
+            ],
+            [
+              "消息",
+              "信息"
+            ],
+            [
+              "不",
+              "无法"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-14",
+          "recording_id": "synthetic-technical-eval",
+          "en": "The credit card transaction is separate from the cash purchase.",
+          "reference_zh": "这笔信用卡交易和现金购买是两回事。",
+          "baseline_zh": "信用卡事务与现金事务分开处理。",
+          "adapted_zh": "信用卡事务与现金采购分开。",
+          "checks": [
+            [
+              "信用卡"
+            ],
+            [
+              "交易"
+            ],
+            [
+              "现金"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-15",
+          "recording_id": "synthetic-technical-eval",
+          "en": "The load balancer removed two replicas when they became unhealthy.",
+          "reference_zh": "两个副本变得不健康后，负载均衡器将其移除。",
+          "baseline_zh": "负载平衡器去除了两颗复本,当它们变得不健康时。",
+          "adapted_zh": "负载平衡器去除了两颗复本,当它们变得不健康时。",
+          "checks": [
+            [
+              "负载均衡"
+            ],
+            [
+              "两",
+              "二",
+              "2"
+            ],
+            [
+              "副本",
+              "复制实例"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "synthetic-eval-16",
+          "recording_id": "synthetic-technical-eval",
+          "en": "An alert fires after 300 milliseconds of delay.",
+          "reference_zh": "延迟达到 300 毫秒后会触发告警。",
+          "baseline_zh": "300毫秒的延迟后发生警报火灾",
+          "adapted_zh": "300毫秒延迟后发生警报火灾。",
+          "checks": [
+            [
+              "300毫秒",
+              "三百毫秒"
+            ],
+            [
+              "告警",
+              "警告",
+              "警报"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-17",
+          "recording_id": "synthetic-technical-eval",
+          "en": "Clients must not share a private key.",
+          "reference_zh": "客户端不得共享私钥。",
+          "baseline_zh": "客户不得共享私人钥匙。",
+          "adapted_zh": "客户不得共享私人钥匙。",
+          "checks": [
+            [
+              "不得",
+              "不能",
+              "不可",
+              "不应",
+              "不宜",
+              "不要",
+              "禁止"
+            ],
+            [
+              "私钥"
+            ],
+            [
+              "共享",
+              "分享"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "synthetic-eval-18",
+          "recording_id": "synthetic-technical-eval",
+          "en": "We keep the original data on disk until the backup is complete.",
+          "reference_zh": "备份完成之前，我们会把原始数据保留在磁盘上。",
+          "baseline_zh": "我们把原始数据保存在磁盘上,直到备份完成。",
+          "adapted_zh": "我们把原始数据保存在磁盘上,直到备份完成。",
+          "checks": [
+            [
+              "原始数据",
+              "原数据"
+            ],
+            [
+              "磁盘",
+              "盘上"
+            ],
+            [
+              "备份"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "synthetic-eval-19",
+          "recording_id": "synthetic-technical-eval",
+          "en": "The two servers do not need the same operating system.",
+          "reference_zh": "这两台服务器无需使用相同的操作系统。",
+          "baseline_zh": "这两个服务器不需要同一个操作系统。",
+          "adapted_zh": "两个服务器不需要同一个操作系统。",
+          "checks": [
+            [
+              "服务器"
+            ],
+            [
+              "操作系统"
+            ],
+            [
+              "不需要",
+              "无需",
+              "不必",
+              "不用",
+              "无须"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "synthetic-eval-20",
+          "recording_id": "synthetic-technical-eval",
+          "en": "The response time fell from 25 to 15 milliseconds.",
+          "reference_zh": "响应时间从 25 毫秒降到 15 毫秒。",
+          "baseline_zh": "反应时间从25毫秒降至15毫秒。",
+          "adapted_zh": "反应时间从25毫秒降至15毫秒。",
+          "checks": [
+            [
+              "25",
+              "二十五"
+            ],
+            [
+              "15",
+              "十五"
+            ],
+            [
+              "毫秒"
+            ],
+            [
+              "降",
+              "缩短",
+              "减少"
+            ]
+          ],
+          "baseline_hits": 4,
+          "adapted_hits": 4
+        }
+      ]
+    },
+    "open-course-eval": {
+      "note": "Eighteen previously inspected course paraphrases; regression comparison.",
+      "summary": {
+        "checks": 43,
+        "baseline_hits": 30,
+        "adapted_hits": 32,
+        "changed_sentences": 14
+      },
+      "entries": [
+        {
+          "id": "mit-6033-l18-01",
+          "recording_id": "mit-6033-l18",
+          "en": "A distributed database transaction can perform work on more than one server.",
+          "reference_zh": "分布式数据库事务可以在多台服务器上执行操作。",
+          "baseline_zh": "分布式数据库事务可以在不止一个服务器上执行工作。",
+          "adapted_zh": "分布式数据库事务可以在不止一个服务器上执行工作。",
+          "checks": [
+            [
+              "事务"
+            ],
+            [
+              "服务器"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6033-l18-02",
+          "recording_id": "mit-6033-l18",
+          "en": "Two-phase commit lets multiple machines agree on whether to commit or abort a transaction.",
+          "reference_zh": "两阶段提交让多台机器就提交还是中止事务达成一致。",
+          "baseline_zh": "两阶段提交让多个机器就是否实施或中止事务达成一致。",
+          "adapted_zh": "两阶段提交让多个机器就是否实施或中止事务达成一致。",
+          "checks": [
+            [
+              "两阶段提交",
+              "二阶段提交",
+              "双阶段提交"
+            ],
+            [
+              "事务"
+            ],
+            [
+              "中止",
+              "终止",
+              "撤销",
+              "取消",
+              "放弃"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "mit-6033-l18-03",
+          "recording_id": "mit-6033-l18",
+          "en": "The coordinator waits until every worker has entered the prepared state.",
+          "reference_zh": "协调者会等待所有工作节点都进入已准备状态。",
+          "baseline_zh": "协调员等待每个工人进入准备状态。",
+          "adapted_zh": "协调者等待每个工人进入准备状态。",
+          "checks": [
+            [
+              "协调者",
+              "协调器",
+              "协调员",
+              "协调方",
+              "协调节点"
+            ],
+            [
+              "准备"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6033-l18-04",
+          "recording_id": "mit-6033-l18",
+          "en": "Before the commit point, the coordinator can still abort the distributed transaction.",
+          "reference_zh": "在提交点之前，协调者仍然可以中止分布式事务。",
+          "baseline_zh": "在提交点之前,协调员仍然可以中止分配事务。",
+          "adapted_zh": "在提交点之前, 协调者仍然可以中止分配事务 。",
+          "checks": [
+            [
+              "事务"
+            ],
+            [
+              "提交"
+            ],
+            [
+              "中止",
+              "终止",
+              "撤销",
+              "取消",
+              "放弃"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "mit-6033-l18-05",
+          "recording_id": "mit-6033-l18",
+          "en": "After recording the commit decision, the coordinator must not abort the transaction.",
+          "reference_zh": "记录提交决定后，协调者不能中止该事务。",
+          "baseline_zh": "在记录提交决定后,协调员不得中止事务。",
+          "adapted_zh": "在记录提交决定后,协调者不得中止事务。",
+          "checks": [
+            [
+              "事务"
+            ],
+            [
+              "不能",
+              "不得",
+              "不应",
+              "不可以"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6033-l18-06",
+          "recording_id": "mit-6033-l18",
+          "en": "Following a crash, a coordinator can resend its commit messages to workers.",
+          "reference_zh": "协调者在崩溃恢复后，可以重新向工作节点发送提交消息。",
+          "baseline_zh": "崩溃后, 协调员可以将其提交信息重新发送给员工 。",
+          "adapted_zh": "崩溃后, 协调者可以将其提交信息重新发送给员工 。",
+          "checks": [
+            [
+              "重发",
+              "重新发送",
+              "再次发送"
+            ],
+            [
+              "提交"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6033-l18-07",
+          "recording_id": "mit-6033-l18",
+          "en": "Replication can improve availability, but the copies still need to remain consistent.",
+          "reference_zh": "复制可以提高可用性，但各副本仍需保持一致。",
+          "baseline_zh": "复制可以改进供应,但副本仍需要保持一致。",
+          "adapted_zh": "复制可以改进可提供性,但副本仍需要保持统一。",
+          "checks": [
+            [
+              "可用性"
+            ],
+            [
+              "一致"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 0
+        },
+        {
+          "id": "mit-6172-l15-01",
+          "recording_id": "mit-6172-l15",
+          "en": "A cache-oblivious algorithm does not need to know the size of the cache in advance.",
+          "reference_zh": "缓存无关算法无需事先知道缓存容量。",
+          "baseline_zh": "缓存明显算法不需要事先知道缓存的大小 。",
+          "adapted_zh": "缓存显性算法不需要事先知道缓存的大小 。",
+          "checks": [
+            [
+              "缓存",
+              "高速缓存"
+            ],
+            [
+              "不需要",
+              "无需",
+              "不必",
+              "无须"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6172-l15-02",
+          "recording_id": "mit-6172-l15",
+          "en": "We will compare different ways to organize the stencil computation in the heat diffusion example.",
+          "reference_zh": "我们会比较热扩散示例中组织模板计算的不同方式。",
+          "baseline_zh": "我们将比较在热扩散示例中组织 Stencils 计算的不同方式。",
+          "adapted_zh": "我们将比较在热扩散示例中组织 Stencils 计算的不同方法。",
+          "checks": [
+            [
+              "热扩散",
+              "热量扩散",
+              "热传播"
+            ],
+            [
+              "模板",
+              "网格模板"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "mit-6172-l15-03",
+          "recording_id": "mit-6172-l15",
+          "en": "A three-point stencil uses values from neighboring positions to update the current point.",
+          "reference_zh": "三点模板使用相邻位置的数值来更新当前点。",
+          "baseline_zh": "三点的 stencil 使用邻接位置的值来更新当前点 。",
+          "adapted_zh": "三点的 stencil 使用邻接位置的值更新当前点 。",
+          "checks": [
+            [
+              "三点",
+              "3点",
+              "3个点"
+            ],
+            [
+              "相邻",
+              "邻近",
+              "邻居"
+            ],
+            [
+              "更新"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6172-l15-04",
+          "recording_id": "mit-6172-l15",
+          "en": "A way of restructuring the computation can change how often it misses in the cache.",
+          "reference_zh": "重组计算的方式会改变缓存未命中的频率。",
+          "baseline_zh": "重组计算的方法可以改变它在缓存中经常失手的情况。",
+          "adapted_zh": "重组计算的方法可以改变它在缓存中失落的次数。",
+          "checks": [
+            [
+              "缓存",
+              "高速缓存"
+            ],
+            [
+              "未命中",
+              "失效",
+              "缺失"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "mit-6172-l15-05",
+          "recording_id": "mit-6172-l15",
+          "en": "The lecture also considers how the stencil can be computed in parallel using Cilk.",
+          "reference_zh": "本讲还讨论了如何用 Cilk 并行执行模板计算。",
+          "baseline_zh": "讲座还考虑了如何使用Cilk平行计算标准。",
+          "adapted_zh": "讲座还考虑了如何使用Cilk平行计算标准。",
+          "checks": [
+            [
+              "Cilk"
+            ],
+            [
+              "并行"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "mit-6006-l10-01",
+          "recording_id": "mit-6006-l10",
+          "en": "Depth-first search follows a branch until it cannot discover another vertex along that branch.",
+          "reference_zh": "深度优先搜索沿一条分支前进，直到无法沿该分支发现下一个顶点。",
+          "baseline_zh": "深度优先搜索跟随分支,直到无法在该分支上发现另一个顶点。",
+          "adapted_zh": "深度优先搜索跟随分支,直到无法在该分支上发现另一个顶点。",
+          "checks": [
+            [
+              "深度优先"
+            ],
+            [
+              "顶点",
+              "节点",
+              "结点"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6006-l10-02",
+          "recording_id": "mit-6006-l10",
+          "en": "If an edge leads to an undiscovered vertex, the search can visit that vertex recursively.",
+          "reference_zh": "如果一条边通往尚未发现的顶点，搜索可以递归访问它。",
+          "baseline_zh": "如果边导致未发现顶点,搜索可以递归访问顶点。",
+          "adapted_zh": "如果边有未发现的顶点, 搜索可以递归访问顶点 。",
+          "checks": [
+            [
+              "一条边",
+              "边通向",
+              "边通往",
+              "边连接",
+              "某条边",
+              "边指向",
+              "条边"
+            ],
+            [
+              "递归"
+            ],
+            [
+              "顶点",
+              "节点",
+              "结点"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "mit-6006-l10-03",
+          "recording_id": "mit-6006-l10",
+          "en": "The parent pointers record the tree built by depth-first search.",
+          "reference_zh": "父节点指针记录了深度优先搜索构建的树。",
+          "baseline_zh": "母指针记录通过深度搜索构建的树。",
+          "adapted_zh": "父指针记录通过深度优先搜索构建的树。",
+          "checks": [
+            [
+              "父",
+              "双亲"
+            ],
+            [
+              "深度优先"
+            ],
+            [
+              "树"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 3
+        },
+        {
+          "id": "mit-6006-l10-04",
+          "recording_id": "mit-6006-l10",
+          "en": "In a directed acyclic graph, every edge points forward in a topological ordering.",
+          "reference_zh": "在有向无环图的拓扑序中，每条边都指向排序靠后的顶点。",
+          "baseline_zh": "在有方向的环状图中,每个边点都按地形顺序向前。",
+          "adapted_zh": "在有向向的环图中,每个边点都以图示顺序向前。",
+          "checks": [
+            [
+              "有向无环"
+            ],
+            [
+              "拓扑"
+            ],
+            [
+              "每条边",
+              "每一条边",
+              "所有边"
+            ]
+          ],
+          "baseline_hits": 0,
+          "adapted_hits": 0
+        },
+        {
+          "id": "mit-6006-l10-05",
+          "recording_id": "mit-6006-l10",
+          "en": "An edge back to an ancestor can provide evidence of a directed cycle.",
+          "reference_zh": "一条指向祖先的回边可以证明图中有有向环。",
+          "baseline_zh": "返回祖先的边可以提供直接循环的证据。",
+          "adapted_zh": "回到祖先身边可以提供有向导循环的证据。",
+          "checks": [
+            [
+              "祖先",
+              "祖辈"
+            ],
+            [
+              "有向环",
+              "有向循环",
+              "有向回路"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "mit-6006-l10-06",
+          "recording_id": "mit-6006-l10",
+          "en": "A complete depth-first search can start again at another vertex when some vertices are still unvisited.",
+          "reference_zh": "如果仍有顶点未访问，完整的深度优先搜索可以从另一个顶点重新开始。",
+          "baseline_zh": "当一些顶点尚未访问时, 完全的深度第一搜索可以从另一个顶点开始 。",
+          "adapted_zh": "完全深度优先搜索可以在另一个顶点开始, 有些顶点尚未访问 。",
+          "checks": [
+            [
+              "深度优先"
+            ],
+            [
+              "顶点",
+              "节点",
+              "结点"
+            ],
+            [
+              "未访问",
+              "尚未访问",
+              "没有访问",
+              "没有被访问",
+              "未被访问"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 3
+        }
+      ]
+    },
+    "eval": {
+      "note": "Seven in-class, audio-derived references used for regression; audio review pending.",
+      "summary": {
+        "checks": 20,
+        "baseline_hits": 18,
+        "adapted_hits": 18,
+        "changed_sentences": 2
+      },
+      "entries": [
+        {
+          "id": "classroom-eval-01",
+          "recording_id": "classroom-eval",
+          "en": "In relation to page 15, we can consider how to represent things in a different way.",
+          "reference_zh": "结合第 15 页，我们可以考虑如何用另一种方式表示这些内容。",
+          "baseline_zh": "关于第15页,我们可以考虑如何以不同的方式表述问题。",
+          "adapted_zh": "关于第15页,我们可以考虑如何以不同的方式表述问题。",
+          "checks": [
+            [
+              "15页",
+              "第十五页"
+            ]
+          ],
+          "baseline_hits": 1,
+          "adapted_hits": 1
+        },
+        {
+          "id": "classroom-eval-02",
+          "recording_id": "classroom-eval",
+          "en": "Consider the labels and IDs for nodes and edges.",
+          "reference_zh": "请考虑节点和边的标签与标识符。",
+          "baseline_zh": "考虑节点和边点的标签和代号。",
+          "adapted_zh": "考虑节点和边点的标签和代号。",
+          "checks": [
+            [
+              "节点",
+              "结点"
+            ],
+            [
+              "边的",
+              "边与",
+              "边及",
+              "边、",
+              "边和",
+              "边。",
+              "边，"
+            ],
+            [
+              "标签",
+              "标记"
+            ],
+            [
+              "标识符",
+              "id",
+              "编号"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "classroom-eval-03",
+          "recording_id": "classroom-eval",
+          "en": "I'm not going to expect you to be able to do SQL queries in Neo4j.",
+          "reference_zh": "我不要求大家会在 Neo4j 中执行 SQL 查询。",
+          "baseline_zh": "我不会指望你能够做 SQL查询Neo4j。",
+          "adapted_zh": "我不会指望你能够做 SQL查询Neo4j。",
+          "checks": [
+            [
+              "Neo4j"
+            ],
+            [
+              "SQL"
+            ],
+            [
+              "不要求",
+              "不指望",
+              "不期待",
+              "不期望",
+              "不奢望",
+              "没指望",
+              "不会指望",
+              "不会期望",
+              "并不希望",
+              "不是要你"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "classroom-eval-04",
+          "recording_id": "classroom-eval",
+          "en": "Neo4j has features such as consistency and transactions.",
+          "reference_zh": "Neo4j 的特性包括一致性和事务支持。",
+          "baseline_zh": "Neo4j具有一致性和事务性。",
+          "adapted_zh": "Neo4j有一致性和事务等特点。",
+          "checks": [
+            [
+              "Neo4j"
+            ],
+            [
+              "一致性"
+            ],
+            [
+              "事务"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        },
+        {
+          "id": "classroom-eval-05",
+          "recording_id": "classroom-eval",
+          "en": "In terms of consistency, they operate on connected nodes and do not usually support distribution across different servers.",
+          "reference_zh": "在一致性方面，它们在相互连接的节点上运行，一般不支持跨服务器分布。",
+          "baseline_zh": "在一致性方面,它们使用连接节点运作,通常不支持在不同服务器上进行分配。",
+          "adapted_zh": "在一致性方面,它们利用连接节点运作,通常不支持在不同服务器上分配。",
+          "checks": [
+            [
+              "一致性"
+            ],
+            [
+              "节点",
+              "结点"
+            ],
+            [
+              "服务器"
+            ],
+            [
+              "不支持",
+              "通常不",
+              "一般不"
+            ]
+          ],
+          "baseline_hits": 4,
+          "adapted_hits": 4
+        },
+        {
+          "id": "classroom-eval-06",
+          "recording_id": "classroom-eval",
+          "en": "Within a single server, the data is always consistent.",
+          "reference_zh": "在同一台服务器内，数据始终保持一致。",
+          "baseline_zh": "在单个服务器中,数据总是一致的。",
+          "adapted_zh": "在单个服务器中,数据总是一致的。",
+          "checks": [
+            [
+              "服务器"
+            ],
+            [
+              "一致"
+            ]
+          ],
+          "baseline_hits": 2,
+          "adapted_hits": 2
+        },
+        {
+          "id": "classroom-eval-07",
+          "recording_id": "classroom-eval",
+          "en": "Before changing any nodes or adding relationships, we have to start a transaction.",
+          "reference_zh": "在修改任何节点或添加关系之前，我们必须先开启事务。",
+          "baseline_zh": "在改变节点或添加关系之前,我们必须开始事务。",
+          "adapted_zh": "在改变节点或添加关系之前,我们必须开始事务。",
+          "checks": [
+            [
+              "节点",
+              "结点"
+            ],
+            [
+              "关系"
+            ],
+            [
+              "事务"
+            ]
+          ],
+          "baseline_hits": 3,
+          "adapted_hits": 3
+        }
+      ]
+    }
+  },
+  "asr": {
+    "reference": "MIT 6.006 lecture 10 official English captions",
+    "source_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/",
+    "normalization": "Case-insensitive alphanumeric words with inner apostrophes. Stage directions ignored.",
+    "comparison": [
+      "beam_size=3 (current desktop)",
+      "beam_size=5 (candidate)"
+    ],
+    "configuration": "Whisper small CPU int8, VAD, no previous-text conditioning; three new excerpts from one lecturer.",
+    "clips": [
+      {
+        "start": 275.6,
+        "end": 305.19,
+        "reference_words": 85,
+        "base": {
+          "word_errors": 1,
+          "seconds": 7.2
+        },
+        "beam": {
+          "word_errors": 12,
+          "seconds": 6.42
+        }
+      },
+      {
+        "start": 520.429,
+        "end": 549.44,
+        "reference_words": 91,
+        "base": {
+          "word_errors": 14,
+          "seconds": 5.57
+        },
+        "beam": {
+          "word_errors": 3,
+          "seconds": 7.02
+        }
+      },
+      {
+        "start": 754.29,
+        "end": 786.133,
+        "reference_words": 86,
+        "base": {
+          "word_errors": 5,
+          "seconds": 5.95
+        },
+        "beam": {
+          "word_errors": 5,
+          "seconds": 6.33
+        }
+      }
+    ]
+  },
+  "demo": [
+    {
+      "en": "So this graph is kind of like a cycle.",
+      "previous_zh": "这个图像一个循环。",
+      "current_zh": "这个图像一个循环。"
+    },
+    {
+      "en": "So I have directed edges here, here, here, and here.",
+      "previous_zh": "我这里,这里,这里,这里,这里。",
+      "current_zh": "所以我有向边在这里,这里,这里,这里,这里。"
+    },
+    {
+      "en": "And of course, there are many kind of variations on the theme.",
+      "previous_zh": "当然,在主题上有很多不同的地方。",
+      "current_zh": "当然,主题上有很多不同的地方。"
+    },
+    {
+      "en": "So our basic sort of definition of a graph is that we have some set v, which is like the set of vertices.",
+      "previous_zh": "所以我们对图的基本定义是,我们有一些设置V, 这就像一组顶点。",
+      "current_zh": "所以我们对图的基本定义是,我们有一些设置V, 这就像一组顶点。"
+    },
+    {
+      "en": "And then we have a set e, which is a set of edges.",
+      "previous_zh": "然后我们有一套,就是一套边。",
+      "current_zh": "然后我们有一套E,就是一套边。"
+    },
+    {
+      "en": "And this was a subset of v cross v.",
+      "previous_zh": "这是V的子集",
+      "current_zh": "这是V的子集。"
+    },
+    {
+      "en": "And this is nothing more than fancy notation for saying that an edge is a pair of vertices, like a from and a to vertex.",
+      "previous_zh": "这只不过是个花哨的符号 说边边是顶点,像从顶点到顶点。",
+      "current_zh": "这只不过是个花哨的符号 说边边是顶点,像从顶点到顶点。"
+    },
+    {
+      "en": "Of course, there are many variations on this theme.",
+      "previous_zh": "当然,这一主题有许多不同之处。",
+      "current_zh": "当然,这一主题有许多不同之处。"
+    },
+    {
+      "en": "You could have a directed versus an undirected graph.",
+      "previous_zh": "你可以有一个方向图和一个无方向图。",
+      "current_zh": "你可以有向图和无向图。"
+    },
+    {
+      "en": "So this one is directed.",
+      "previous_zh": "所以这个是指示的",
+      "current_zh": "所以这个是指示的"
+    },
+    {
+      "en": "Meaning that the edges look like arrows.",
+      "previous_zh": "意思是边像箭头",
+      "current_zh": "意思是边长得像箭头"
+    },
+    {
+      "en": "If they didn't have arrowheads, they'd be undirected.",
+      "previous_zh": "如果他们没有箭头, 他们就会被解开方向。",
+      "current_zh": "如果他们没有箭头, 他们就会被无向无向。"
+    }
+  ]
+}

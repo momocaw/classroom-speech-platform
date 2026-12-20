@@ -1,0 +1,128 @@
+{
+  "old_context": {
+    "math": {
+      "clips": 30,
+      "blocks": 90,
+      "hits": 68,
+      "checks": 72,
+      "missed": [
+        {
+          "clip": 7,
+          "term": "origin"
+        },
+        {
+          "clip": 9,
+          "term": "origin"
+        },
+        {
+          "clip": 12,
+          "term": "equations?"
+        },
+        {
+          "clip": 13,
+          "term": "rows?"
+        }
+      ],
+      "wer_edits": 236,
+      "reference_words": 2334
+    },
+    "econ": {
+      "clips": 30,
+      "blocks": 90,
+      "hits": 64,
+      "checks": 65,
+      "missed": [
+        {
+          "clip": 29,
+          "term": "opportunity costs?"
+        }
+      ],
+      "wer_edits": 318,
+      "reference_words": 3114
+    }
+  },
+  "new_no_context": {
+    "math": {
+      "clips": 30,
+      "blocks": 90,
+      "hits": 70,
+      "checks": 72,
+      "missed": [
+        {
+          "clip": 12,
+          "term": "equations?"
+        },
+        {
+          "clip": 22,
+          "term": "columns?"
+        }
+      ],
+      "wer_edits": 236,
+      "reference_words": 2334
+    },
+    "econ": {
+      "clips": 30,
+      "blocks": 90,
+      "hits": 64,
+      "checks": 65,
+      "missed": [
+        {
+          "clip": 29,
+          "term": "opportunity costs?"
+        }
+      ],
+      "wer_edits": 318,
+      "reference_words": 3114
+    }
+  },
+  "new_context": {
+    "math": {
+      "clips": 30,
+      "blocks": 90,
+      "hits": 71,
+      "checks": 72,
+      "missed": [
+        {
+          "clip": 12,
+          "term": "equations?"
+        }
+      ],
+      "wer_edits": 236,
+      "reference_words": 2334
+    },
+    "econ": {
+      "clips": 30,
+      "blocks": 90,
+      "hits": 64,
+      "checks": 65,
+      "missed": [
+        {
+          "clip": 29,
+          "term": "opportunity costs?"
+        }
+      ],
+      "wer_edits": 318,
+      "reference_words": 3114
+    }
+  },
+  "later": {
+    "math": {
+      "clips": 6,
+      "blocks": 18,
+      "hits": 10,
+      "checks": 10,
+      "missed": [],
+      "wer_edits": 29,
+      "reference_words": 439
+    },
+    "econ": {
+      "clips": 6,
+      "blocks": 18,
+      "hits": 5,
+      "checks": 5,
+      "missed": [],
+      "wer_edits": 62,
+      "reference_words": 634
+    }
+  }
+}

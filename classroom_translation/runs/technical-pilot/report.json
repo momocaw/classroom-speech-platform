@@ -1,0 +1,700 @@
+{
+  "settings": {
+    "model_dir": "models/opus-mt-en-zh",
+    "train": [
+      "classroom_translation/data/train.jsonl",
+      "classroom_translation/data/open-course-train.jsonl",
+      "classroom_translation/data/technical-train.jsonl"
+    ],
+    "eval": "classroom_translation/data/technical-eval.jsonl",
+    "output": "classroom_translation/runs/technical-pilot",
+    "previous_adapter": "classroom_translation/runs/open-course-pilot/classroom_adapter.safetensors",
+    "device": "cpu",
+    "threads": 5,
+    "batch_size": 4,
+    "steps": 144,
+    "learning_rate": 0.0001,
+    "seed": 42
+  },
+  "device": "cpu",
+  "torch_version": "2.9.1+cpu",
+  "train_pairs": 77,
+  "eval_pairs": 20,
+  "trainable_parameters": 1050624,
+  "total_parameters": 77943296,
+  "training_seconds": 38.24,
+  "training_loss": [
+    3.40144,
+    2.37248,
+    2.67582,
+    2.6473,
+    2.21683,
+    2.45605,
+    1.19412,
+    1.90712,
+    3.02578,
+    1.93353,
+    2.71549,
+    2.94611,
+    1.97321,
+    2.93467,
+    2.88075,
+    1.83724,
+    2.14711,
+    2.23726,
+    2.50306,
+    2.01291,
+    3.4417,
+    2.20311,
+    1.8111,
+    2.56772,
+    2.20777,
+    1.74187,
+    1.22527,
+    2.72385,
+    2.40101,
+    1.84087,
+    2.82393,
+    2.6551,
+    1.49165,
+    2.41049,
+    1.68129,
+    2.22757,
+    1.84503,
+    1.90453,
+    2.08036,
+    1.10137,
+    1.82003,
+    2.64216,
+    1.9777,
+    1.57039,
+    1.76543,
+    1.65437,
+    1.61214,
+    2.69537,
+    2.58285,
+    2.48225,
+    1.70278,
+    1.99878,
+    1.97284,
+    2.3066,
+    2.91851,
+    2.26752,
+    1.14258,
+    1.54203,
+    2.12267,
+    1.81956,
+    2.77182,
+    1.49859,
+    1.84682,
+    1.70211,
+    2.2092,
+    1.91754,
+    1.52948,
+    2.29135,
+    1.72856,
+    1.49615,
+    1.71237,
+    1.36492,
+    1.88746,
+    2.89377,
+    1.53627,
+    2.08634,
+    1.47558,
+    2.04252,
+    2.04487,
+    2.25845,
+    1.87523,
+    2.0929,
+    1.49945,
+    1.70173,
+    2.36878,
+    2.01186,
+    2.21041,
+    1.44814,
+    2.39311,
+    1.3321,
+    1.68212,
+    1.60602,
+    1.38451,
+    1.27226,
+    2.09728,
+    1.3248,
+    1.43811,
+    1.45009,
+    2.32203,
+    4.22605,
+    2.25906,
+    2.48492,
+    2.20689,
+    1.56585,
+    1.49806,
+    1.28528,
+    1.65103,
+    1.44592,
+    1.53157,
+    2.10273,
+    1.55785,
+    2.16635,
+    1.28685,
+    1.19506,
+    1.62068,
+    2.2738,
+    0.88777,
+    2.23942,
+    1.62342,
+    1.9833,
+    1.54101,
+    1.85277,
+    2.50499,
+    1.42152,
+    2.49365,
+    1.35986,
+    1.75069,
+    1.01388,
+    2.04058,
+    1.44712,
+    1.23443,
+    1.36481,
+    1.96874,
+    1.20235,
+    1.90858,
+    1.89538,
+    1.31156,
+    0.90266,
+    1.12959,
+    0.93541,
+    1.55571,
+    2.20711,
+    1.8578,
+    1.16483
+  ],
+  "literal_check_summary": {
+    "checks": 57,
+    "baseline_hits": 39,
+    "adapted_hits": 43,
+    "changed_sentences": 18
+  },
+  "comparison": [
+    {
+      "id": "synthetic-eval-01",
+      "recording_id": "synthetic-technical-eval",
+      "en": "Drop the outgoing directed edges before removing the vertex.",
+      "reference_zh": "先删除从该顶点出发的有向边，再删除这个顶点。",
+      "baseline_zh": "在去除顶点之前, 放下向外方向的边缘 。",
+      "adapted_zh": "在删除顶点之前,先放下向外向向边。",
+      "checks": [
+        [
+          "有向边"
+        ],
+        [
+          "顶点",
+          "结点"
+        ],
+        [
+          "之前",
+          "再",
+          "先"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2,
+      "previous_zh": "在删除顶点之前,先放下向外方向边缘。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-02",
+      "recording_id": "synthetic-technical-eval",
+      "en": "A path containing two undirected edges can be followed in reverse.",
+      "reference_zh": "一条包含两条无向边的路径可以反向行走。",
+      "baseline_zh": "含有两个未定向边缘的路径可以反向跟踪 。",
+      "adapted_zh": "包含两个无向边的路径可以反向跟踪。",
+      "checks": [
+        [
+          "无向边"
+        ],
+        [
+          "反向",
+          "逆向",
+          "倒",
+          "相反",
+          "反方向"
+        ],
+        [
+          "两",
+          "二",
+          "2"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 3,
+      "previous_zh": "包含两个未定向边的路径可以反向跟踪 。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-03",
+      "recording_id": "synthetic-technical-eval",
+      "en": "The adjacency list only stores actual neighbors.",
+      "reference_zh": "邻接表只存储实际存在的邻居节点。",
+      "baseline_zh": "邻里名单只包括真正的邻居",
+      "adapted_zh": "邻里名单只包含真正的邻居。",
+      "checks": [
+        [
+          "邻接表",
+          "邻接列表"
+        ],
+        [
+          "只",
+          "仅"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1,
+      "previous_zh": "邻里名单只包含真正的邻居",
+      "previous_hits": 1
+    },
+    {
+      "id": "synthetic-eval-04",
+      "recording_id": "synthetic-technical-eval",
+      "en": "A stack can replace recursion when implementing depth-first search.",
+      "reference_zh": "实现深度优先搜索时，可以用栈代替递归。",
+      "baseline_zh": "进行深度第一搜索时, 堆叠可替换递归 。",
+      "adapted_zh": "执行深度优先搜索时, 堆叠可以替换递归 。",
+      "checks": [
+        [
+          "深度优先搜索",
+          "深度优先查找"
+        ],
+        [
+          "栈"
+        ],
+        [
+          "递归"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 2,
+      "previous_zh": "执行深度优先搜索时, 堆叠可以替换递归 。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-05",
+      "recording_id": "synthetic-technical-eval",
+      "en": "Breadth-first search reports the distance in edges from the source vertex.",
+      "reference_zh": "广度优先搜索会给出离源顶点的距离，以边数计。",
+      "baseline_zh": "Breadth- first search 报告了源顶点边缘的距离 。",
+      "adapted_zh": "Breadth- first search 报告源顶点边边的距离。",
+      "checks": [
+        [
+          "广度优先搜索",
+          "广度优先查找"
+        ],
+        [
+          "顶点",
+          "结点"
+        ],
+        [
+          "边"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2,
+      "previous_zh": "Breadth- first search 报告了源顶点边缘的距离 。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-06",
+      "recording_id": "synthetic-technical-eval",
+      "en": "Please keep your notes away from the edge of the table.",
+      "reference_zh": "请把笔记放在离桌子边缘远一点的地方。",
+      "baseline_zh": "请不要把笔记放在桌子边缘",
+      "adapted_zh": "请不要把笔记放在桌子边上",
+      "checks": [
+        [
+          "桌"
+        ],
+        [
+          "边缘",
+          "边上",
+          "边沿"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2,
+      "previous_zh": "请不要把笔记放在桌子边上",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-07",
+      "recording_id": "synthetic-technical-eval",
+      "en": "After a cache miss, the CPU fetches the missing cache line.",
+      "reference_zh": "缓存未命中后，CPU 会取回缺失的缓存行。",
+      "baseline_zh": "在缓存丢失后, CPU 获取缺失的缓存线 。",
+      "adapted_zh": "缓存未执行后, CPU会获取缺失缓存行 。",
+      "checks": [
+        [
+          "缓存未命中",
+          "高速缓存未命中",
+          "缓存失效"
+        ],
+        [
+          "CPU",
+          "处理器"
+        ],
+        [
+          "缓存行"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 2,
+      "previous_zh": "缓存错误后, CPU会获取缺失缓存行 。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-08",
+      "recording_id": "synthetic-technical-eval",
+      "en": "Do not refresh the counter on every cache hit.",
+      "reference_zh": "不要在每次缓存命中时刷新计数器。",
+      "baseline_zh": "不要在每一个缓存被击中时刷新柜台 。",
+      "adapted_zh": "不要在每一个缓存命中更新计数器 。",
+      "checks": [
+        [
+          "缓存命中"
+        ],
+        [
+          "不要",
+          "别",
+          "不能",
+          "不应"
+        ],
+        [
+          "计数器"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 3,
+      "previous_zh": "不要在每一个缓存被击中时刷新计数器 。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-09",
+      "recording_id": "synthetic-technical-eval",
+      "en": "Write-back caches reduce the number of writes to memory.",
+      "reference_zh": "回写缓存可减少写入内存的次数。",
+      "baseline_zh": "写回缓存会减少写到内存的数量 。",
+      "adapted_zh": "回写缓存会减少写入内存的次数 。",
+      "checks": [
+        [
+          "回写缓存",
+          "写回缓存"
+        ],
+        [
+          "减少",
+          "降低"
+        ],
+        [
+          "内存",
+          "主存"
+        ]
+      ],
+      "baseline_hits": 3,
+      "adapted_hits": 3,
+      "previous_zh": "回写缓存会减少写入内存的次数 。",
+      "previous_hits": 3
+    },
+    {
+      "id": "synthetic-eval-10",
+      "recording_id": "synthetic-technical-eval",
+      "en": "With a write-through cache, this value is already in main memory.",
+      "reference_zh": "使用直写缓存时，这个值已经在主存里了。",
+      "baseline_zh": "使用笔记缓存, 此值已经在主内存中 。",
+      "adapted_zh": "使用写通缓存, 此值已经在主内存中 。",
+      "checks": [
+        [
+          "直写缓存",
+          "写直达缓存",
+          "写穿透缓存"
+        ],
+        [
+          "主存",
+          "主内存",
+          "主记忆"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1,
+      "previous_zh": "使用写通缓存, 此值已经在主内存中 。",
+      "previous_hits": 1
+    },
+    {
+      "id": "synthetic-eval-11",
+      "recording_id": "synthetic-technical-eval",
+      "en": "An aborted database transaction must not leave partial changes behind.",
+      "reference_zh": "已中止的数据库事务不能留下仅执行了一部分的更改。",
+      "baseline_zh": "已中止的数据库交易不能留下部分更改 。",
+      "adapted_zh": "已中止的数据库事务不能留下部分更改 。",
+      "checks": [
+        [
+          "事务"
+        ],
+        [
+          "中止",
+          "终止",
+          "取消",
+          "已回滚"
+        ],
+        [
+          "不能",
+          "不可",
+          "不应",
+          "不得",
+          "一定不能"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 3,
+      "previous_zh": "已中止的数据库事务不能留下部分更改 。",
+      "previous_hits": 3
+    },
+    {
+      "id": "synthetic-eval-12",
+      "recording_id": "synthetic-technical-eval",
+      "en": "A timeout can occur after the prepare phase of two-phase commit.",
+      "reference_zh": "两阶段提交在准备阶段结束后也可能超时。",
+      "baseline_zh": "在两阶段承诺的准备阶段之后,可以暂停。",
+      "adapted_zh": "在两阶段承诺的准备阶段之后可以暂停。",
+      "checks": [
+        [
+          "两阶段提交",
+          "二阶段提交"
+        ],
+        [
+          "准备阶段"
+        ],
+        [
+          "超时"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1,
+      "previous_zh": "在分两个阶段作出承诺的准备阶段之后,可以暂停执行。",
+      "previous_hits": 1
+    },
+    {
+      "id": "synthetic-eval-13",
+      "recording_id": "synthetic-technical-eval",
+      "en": "The participant cannot know the commit decision until it receives the message.",
+      "reference_zh": "参与者收到消息前，无法知道提交决定。",
+      "baseline_zh": "参与者在收到信息之前不能知道做出的承诺决定。",
+      "adapted_zh": "参与者在收到通知之前不能知道做出的承诺决定。",
+      "checks": [
+        [
+          "提交决定",
+          "提交决策"
+        ],
+        [
+          "消息",
+          "信息"
+        ],
+        [
+          "不",
+          "无法"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 1,
+      "previous_zh": "参与者在收到通知之前不能知道实施决定。",
+      "previous_hits": 1
+    },
+    {
+      "id": "synthetic-eval-14",
+      "recording_id": "synthetic-technical-eval",
+      "en": "The credit card transaction is separate from the cash purchase.",
+      "reference_zh": "这笔信用卡交易和现金购买是两回事。",
+      "baseline_zh": "信用卡交易与现金采购分开。",
+      "adapted_zh": "信用卡事务与现金采购分开。",
+      "checks": [
+        [
+          "信用卡"
+        ],
+        [
+          "交易"
+        ],
+        [
+          "现金"
+        ]
+      ],
+      "baseline_hits": 3,
+      "adapted_hits": 2,
+      "previous_zh": "信用卡事务与现金事务分开处理。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-15",
+      "recording_id": "synthetic-technical-eval",
+      "en": "The load balancer removed two replicas when they became unhealthy.",
+      "reference_zh": "两个副本变得不健康后，负载均衡器将其移除。",
+      "baseline_zh": "负载平衡器去除了两件不健康的复制品。",
+      "adapted_zh": "负载平衡器去除了两颗复本,当它们变得不健康时。",
+      "checks": [
+        [
+          "负载均衡"
+        ],
+        [
+          "两",
+          "二",
+          "2"
+        ],
+        [
+          "副本",
+          "复制实例"
+        ]
+      ],
+      "baseline_hits": 1,
+      "adapted_hits": 1,
+      "previous_zh": "负载平衡器去除了两颗复本,当它们变得不健康时。",
+      "previous_hits": 1
+    },
+    {
+      "id": "synthetic-eval-16",
+      "recording_id": "synthetic-technical-eval",
+      "en": "An alert fires after 300 milliseconds of delay.",
+      "reference_zh": "延迟达到 300 毫秒后会触发告警。",
+      "baseline_zh": "300毫秒的延迟后发生警报火灾",
+      "adapted_zh": "300毫秒延迟后发生警报火灾。",
+      "checks": [
+        [
+          "300毫秒",
+          "三百毫秒"
+        ],
+        [
+          "告警",
+          "警告",
+          "警报"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2,
+      "previous_zh": "300毫秒的延迟后发生警报火灾",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-17",
+      "recording_id": "synthetic-technical-eval",
+      "en": "Clients must not share a private key.",
+      "reference_zh": "客户端不得共享私钥。",
+      "baseline_zh": "客户不得分享私人钥匙。",
+      "adapted_zh": "客户不得共享私人钥匙。",
+      "checks": [
+        [
+          "不得",
+          "不能",
+          "不可",
+          "不应",
+          "不宜",
+          "不要",
+          "禁止"
+        ],
+        [
+          "私钥"
+        ],
+        [
+          "共享",
+          "分享"
+        ]
+      ],
+      "baseline_hits": 2,
+      "adapted_hits": 2,
+      "previous_zh": "客户不得共享私人钥匙。",
+      "previous_hits": 2
+    },
+    {
+      "id": "synthetic-eval-18",
+      "recording_id": "synthetic-technical-eval",
+      "en": "We keep the original data on disk until the backup is complete.",
+      "reference_zh": "备份完成之前，我们会把原始数据保留在磁盘上。",
+      "baseline_zh": "我们把原始数据保存在磁盘上,直到备份完成。",
+      "adapted_zh": "我们把原始数据保存在磁盘上,直到备份完成。",
+      "checks": [
+        [
+          "原始数据",
+          "原数据"
+        ],
+        [
+          "磁盘",
+          "盘上"
+        ],
+        [
+          "备份"
+        ]
+      ],
+      "baseline_hits": 3,
+      "adapted_hits": 3,
+      "previous_zh": "我们把原始数据保存在磁盘上,直到备份完成。",
+      "previous_hits": 3
+    },
+    {
+      "id": "synthetic-eval-19",
+      "recording_id": "synthetic-technical-eval",
+      "en": "The two servers do not need the same operating system.",
+      "reference_zh": "这两台服务器无需使用相同的操作系统。",
+      "baseline_zh": "这两个服务器不需要同一个操作系统。",
+      "adapted_zh": "两个服务器不需要同一个操作系统。",
+      "checks": [
+        [
+          "服务器"
+        ],
+        [
+          "操作系统"
+        ],
+        [
+          "不需要",
+          "无需",
+          "不必",
+          "不用",
+          "无须"
+        ]
+      ],
+      "baseline_hits": 3,
+      "adapted_hits": 3,
+      "previous_zh": "这两个服务器不需要同一个操作系统。",
+      "previous_hits": 3
+    },
+    {
+      "id": "synthetic-eval-20",
+      "recording_id": "synthetic-technical-eval",
+      "en": "The response time fell from 25 to 15 milliseconds.",
+      "reference_zh": "响应时间从 25 毫秒降到 15 毫秒。",
+      "baseline_zh": "反应时间从25毫秒降至15毫秒。",
+      "adapted_zh": "反应时间从25毫秒降至15毫秒。",
+      "checks": [
+        [
+          "25",
+          "二十五"
+        ],
+        [
+          "15",
+          "十五"
+        ],
+        [
+          "毫秒"
+        ],
+        [
+          "降",
+          "缩短",
+          "减少"
+        ]
+      ],
+      "baseline_hits": 4,
+      "adapted_hits": 4,
+      "previous_zh": "反应时间从25毫秒降至15毫秒。",
+      "previous_hits": 4
+    }
+  ],
+  "previous_literal_check_summary": {
+    "checks": 57,
+    "baseline_hits": 39,
+    "adapted_hits": 41,
+    "changed_sentences": 15
+  }
+}

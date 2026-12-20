@@ -64,7 +64,7 @@ def feed_recorder(samples, folder):
     return path
 
 
-def main(folder, offsets):
+def main(folder, offsets, holdout=False):
     import torch
     started = monotonic()
     asr = WhisperASR()
@@ -74,8 +74,7 @@ def main(folder, offsets):
         cues = captions(src.with_suffix(".vtt"))
         def clip(a, b):
             return data[round((offset+a)*SAMPLE_RATE):round((offset+b)*SAMPLE_RATE)]
-        print(course, len(data)/SAMPLE_RATE, asr.transcribe_samples(data[:45*SAMPLE_RATE], SAMPLE_RATE, "en")["text"], flush=True)
-        if course == "math":
+        if course == "math" and not holdout:
             path = feed_recorder(clip(60, 1260), folder)
             start = monotonic()
             full = asr.transcribe(path, "en")
@@ -84,8 +83,12 @@ def main(folder, offsets):
             (folder / "long.json").write_text(json.dumps(full, ensure_ascii=False), encoding="utf-8")
             print("20min", full["duration_s"], len(full["segments"]), full["seconds"], flush=True)
         # Lock boundaries on reference cues, never select by model performance.
+        first, count = (1440, 6) if holdout else (60, 30)
+        suffix = "holdout-scores" if holdout else "scores"
         bounds = [min(range(len(cues)), key=lambda k: abs(cues[k][0]-t))
-                  for t in range(60, 60+31*36, 36)]
+                  for t in range(first, first+(count+1)*36, 36)]
+        if len(set(bounds)) != len(bounds):
+            raise ValueError(f"{course} 参考字幕不足，无法按指定时间划分片段。")
         results = []
         for i, (left, right) in enumerate(zip(bounds, bounds[1:])):
             a, b = cues[left][0], cues[right][0]
@@ -95,7 +98,7 @@ def main(folder, offsets):
                                 words=len(words(ref)), errors=errors(words(ref), words(out["text"]))))
             if i % 5 == 0:
                 print(course, i+1, results[-1]["errors"],results[-1]["words"], flush=True)
-            (folder / f"{course}-scores.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+            (folder / f"{course}-{suffix}.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
         print(course, sum(r["errors"] for r in results), sum(r["words"] for r in results), monotonic()-started)
 
 
@@ -103,5 +106,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--offsets", nargs=2, type=float, default=(0, 0))
+    parser.add_argument("--holdout", action="store_true", help="每门课另取第 24 分钟附近起的 6 段")
     args = parser.parse_args()
-    main(args.folder, args.offsets)
+    main(args.folder, args.offsets, args.holdout)

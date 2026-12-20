@@ -38,6 +38,8 @@ $python = '.\.venv\Scripts\python.exe'
 
 ## 训练与评测
 
+组员请先查看[三轮适配权重、脱敏数据与复现方式](EXPERIMENTS.md)。整合版在项目根目录使用 `python download_models.py` 安装默认模型。下列独立原型使用另一种转写模型格式。
+
 `data/` 提供 AI 编写的技术训练句对和两份留出评测集。可以用 `python -m classroom_translation.train_translation --help` 查看训练参数。复现旧版与高准确率模式的翻译对比时，用 `python -m classroom_translation.evaluate_general --help` 查看参数，并用 `--adapter` 指定之前用于对照的本地适配权重。翻译评测另需安装 `sacrebleu`。
 
 - 跨学科 30 句的预设检查从 86/112 提到 109/112；64 条 FLORES-200 devtest 的 chrF++ 从 22.44 提到 28.29。[翻译报告](runs/general-quality/translation-report.json)

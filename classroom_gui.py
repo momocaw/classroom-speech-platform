@@ -19,7 +19,7 @@ from knowledge_cards import generate_knowledge_cards
 from live_captions import LiveCaptions
 from live_transcription import LiveTranscriptionJob, PREVIEW_INTERVAL_SECONDS, PREVIEW_WINDOW_SECONDS
 from revision_service import Revision, RevisionService
-from classroom_translation.integration import SubtitleStore, audio_key, lines_from
+from classroom_translation.integration import SubtitleStore, audio_key, lines_from, whisper_missing
 from classroom_translation.panel import SubtitlePanel, TranslationJob
 from study.workspace import StudyWorkspace, recording_key
 
@@ -75,7 +75,7 @@ class TranscriptionJob(QThread):
             self.result_ready.emit(result)
         except Exception as exc:
             LOGGER.exception("Transcription failed for %s", self.audio)
-            self.failed.emit(str(exc))
+            self.failed.emit(type(exc).__name__ + ": " + str(exc))
 
 
 class KnowledgeCardJob(QThread):
@@ -130,6 +130,7 @@ class ClassroomWindow(QWidget):
         self.level.setFixedHeight(8)
         self.level.setValue(0)
         self.status = QLabel("点击开始录音，或打开已有音频。", objectName="status")
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         self.source = QLabel()
         self.source.setTextFormat(Qt.TextFormat.PlainText)
@@ -247,6 +248,7 @@ class ClassroomWindow(QWidget):
         self.subtitles.busy(isinstance(self.job, TranslationJob), has_segments)
 
     def set_audio(self, path: Path):
+        self.recording_retry = ""
         self.tabs.setCurrentIndex(0)
         self.subtitles.reset()
         self.restored = False
@@ -336,7 +338,8 @@ class ClassroomWindow(QWidget):
             self.status.setText(f"录音已保存 · 正在整理完整转写… {recorder.warning}".strip())
             self.job.finish_recording(path)
         else:
-            self.status.setText(f"录音已保存。{recorder.warning}可点击开始转写。")
+            retry = self.recording_retry or "可点击开始转写。"
+            self.status.setText(f"录音已保存。{recorder.warning}{retry}")
         self.sync_buttons()
         return True
 
@@ -371,10 +374,22 @@ class ClassroomWindow(QWidget):
     def show_transcription_error(self, error: str):
         if self.status.text().startswith("保存失败"):
             return
-        if self.recorder is not None:
-            self.status.setText(f"实时转写失败，录音仍在进行。\n{error}")
+        # Both the live and file workers log backend details. Never render them here.
+        if whisper_missing():
+            message = "未找到完整的 Whisper 模型。请补齐 models/whisper-small 后点击“开始转写”。"
+        elif self.audio and not self.audio.is_file() and self.recorder is None:
+            message = "找不到录音，请重新打开音频文件。"
+        elif error.startswith("InvalidDataError:") or "音频轨道不存在" in error or "音频内容为空" in error:
+            message = "音频解码失败。请检查文件是否完整，或将可播放部分另存为 WAV 后重新打开。"
+        elif "out of memory" in error.lower():
+            message = "内存或显存不足，请关闭占用资源的程序后点击“开始转写”。"
         else:
-            self.status.setText(f"转写失败。\n{error}")
+            message = "请检查音频能否播放及 Whisper 模型是否完整，然后点击“开始转写”。"
+        if self.recorder is not None:
+            self.recording_retry = message
+            self.status.setText(f"实时转写失败，录音仍在进行。请先停止录音并保存。\n{message}")
+        else:
+            self.status.setText(f"转写失败。{message}")
 
     def show_preview(self, result: dict, offset: float):
         if self.recorder is None:
@@ -555,8 +570,12 @@ class ClassroomWindow(QWidget):
             rows = lines_from(self.final_transcript)
             job = TranslationJob(rows, panel.mode.currentData(), panel.raw,
                                  self.revision_id, self.session_token, self)
-        except (KeyError, TypeError, *UI_ERRORS) as exc:
-            panel.message.setText(f"无法开始翻译。{exc}")
+        except AccessError:
+            panel.message.setText("登录失效，请重新登录。")
+            return
+        except (KeyError, TypeError, *UI_ERRORS):
+            LOGGER.exception("Could not prepare subtitles")
+            panel.message.setText("无法开始翻译。请检查原录音和分段时间，录音已更改时请重新转写。")
             return
         if job.model_key != panel.model_key:
             job.previous = {}
@@ -575,7 +594,7 @@ class ClassroomWindow(QWidget):
 
     def translation_error(self, error):
         if not self.job.cancelled:
-            self.subtitles.message.setText(f"翻译失败，可切换模型重试。{error[:240]}")
+            self.subtitles.message.setText(f"翻译失败，已保留原文。{error}")
 
     def translation_ready(self, rows, raw, count):
         job = self.job

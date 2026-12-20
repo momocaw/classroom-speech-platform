@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from .integration import (
-    ADAPTER, GGUF, SERVER, cache_key, lines_from, review_reason, translate_rows,
+    ADAPTER, cache_key, hy_ready, review_reason, translate_rows, translation_failure,
 )
 from .subtitle_view import SubtitleView, format_time
 
@@ -34,7 +34,7 @@ class TranslationJob(QThread):
         except InterruptedError:
             pass
         except Exception as exc:
-            self.failed.emit(str(exc))
+            self.failed.emit(translation_failure(exc, self.mode))
 
 
 class SubtitlePanel(QWidget):
@@ -47,7 +47,7 @@ class SubtitlePanel(QWidget):
         name = "OPUS-MT 课程版" if ADAPTER.is_file() else "OPUS-MT 基础版"
         self.mode.addItem(f"{name} · GPU", "opus-gpu")
         self.mode.addItem(f"{name} · CPU", "opus-cpu")
-        if not (SERVER.is_file() and GGUF.is_file()):
+        if not hy_ready():
             self.mode.setCurrentIndex(3)
         self.start = QPushButton("生成双语字幕", objectName="record")
         self.stop = QPushButton("取消翻译")
@@ -68,6 +68,12 @@ class SubtitlePanel(QWidget):
         self.message = QLabel()
         self.message.setTextFormat(Qt.TextFormat.PlainText)
         self.message.setWordWrap(True)
+        self.review_next = QPushButton("定位待核对字幕", clicked=self.next_flagged)
+        self.review_next.setToolTip("逐条定位橙色译文，按回车回听当前片段")
+        self.review_note = QLabel()
+        self.review_note.setWordWrap(True)
+        self.review_note.setStyleSheet("color: #8c4307;")
+        self.table.currentCellChanged.connect(self.show_reason)
         self.position = QLabel("点击一行或按回车回听")
         self.position.setTextFormat(Qt.TextFormat.PlainText)
         self.position.setWordWrap(True)
@@ -80,7 +86,11 @@ class SubtitlePanel(QWidget):
         bar.addWidget(self.pause)
         layout = QVBoxLayout(self)
         layout.addLayout(bar)
-        layout.addWidget(self.message)
+        summary = QHBoxLayout()
+        summary.addWidget(self.message, 1)
+        summary.addWidget(self.review_next)
+        layout.addLayout(summary)
+        layout.addWidget(self.review_note)
         layout.addWidget(self.table, 1)
         self.player = QMediaPlayer(self)
         self.output = QAudioOutput(self)
@@ -102,6 +112,10 @@ class SubtitlePanel(QWidget):
 
     def clear(self):
         self.stop_audio()
+        self.flagged = {}
+        self.review_next.hide()
+        self.review_note.clear()
+        self.review_note.hide()
         self.table.show_subtitles([])
         self.message.setText("转写完成后生成字幕。登录后会将结果保存在本机。")
         self.position.setText("点击一行或按回车回听")
@@ -114,19 +128,38 @@ class SubtitlePanel(QWidget):
 
     def show_rows(self, rows, audio, count, saved):
         self.audio = Path(audio)
+        self.flagged = {}
+        self.review_note.hide()
         self.table.show_subtitles(rows)
-        flagged = []
         for i, row in enumerate(rows):
             reason = review_reason(row)
             if reason:
-                flagged.append(str(i+1))
+                self.flagged[i] = reason
                 item = self.table.item(i, 2)
                 item.setForeground(QColor("#9b4805"))
                 item.setToolTip(f"请对照原声核对{reason}，译文可能改写或遗漏。")
         text = f"共 {len(rows)} 段，本次翻译 {count} 条。{saved}"
-        if flagged:
-            text += f" 橙色译文建议回听核对（{len(flagged)} 段）。"
+        self.review_next.setVisible(bool(self.flagged))
+        if self.flagged:
+            text += f" 建议回听橙色译文（{len(self.flagged)} 段）。"
         self.message.setText(text)
+
+    def next_flagged(self):
+        if not self.flagged:
+            return
+        self.stop_audio()
+        current = self.table.currentRow()
+        row = next((i for i in self.flagged if i > current), min(self.flagged))
+        self.table.setCurrentCell(row, 2)
+        self.table.scrollToItem(self.table.item(row, 2))
+        self.table.setFocus()
+        self.show_reason(row)
+
+    def show_reason(self, row):
+        reason = self.flagged.get(row)
+        self.review_note.setVisible(bool(reason))
+        if reason:
+            self.review_note.setText(f"第 {row + 1} 段建议核对{reason}。按回车回听原声。")
 
     def stop_audio(self):
         self.pending = None

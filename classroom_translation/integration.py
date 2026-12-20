@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 from .course_terms import apply_course_terms
-from .general_translation import open_translator
+from .general_translation import comparison_hint, open_translator
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
 GGUF = MODELS / "Hy-MT2-1.8B-Q4_K_M.gguf"
@@ -17,6 +17,17 @@ OPUS = MODELS / "opus-mt-en-zh"
 ADAPTER = MODELS / "classroom_adapter.safetensors"
 PRODUCT = re.compile(r"\b([a-z])\s+cross\s+([a-z])\b", re.I)
 MATH_CONTEXT = re.compile(r"\b(?:sets?|subsets?|graphs?|vertices|vectors?|products?|matri(?:x|ces))\b", re.I)
+QUANTITY_COMPARISON = re.compile(
+    r"\b((?P<measure>supply|demand|price|cost|volume|quantity|amount) of [\w -]{1,45}? is )"
+    r"(even )?more relative to (?=the (?P=measure) of\b)", re.I
+)
+
+
+def hy_input(source: str) -> str:
+    """Clarify oral constructions for Hy-MT2 only, keeping both operands intact."""
+    source = QUANTITY_COMPARISON.sub(r"\1\3greater than ", source)
+    return re.sub(r"(^|[,.!?]\s+)chances are (?=(?:at least|at most|about|\d))",
+                  r"\1it is likely that ", source, flags=re.I)
 
 
 def model_input(source):
@@ -60,9 +71,63 @@ def lines_from(transcript: dict) -> list[Line]:
     return rows
 
 
+class TranslationIssue(RuntimeError):
+    """An actionable message written for the subtitle panel, free of local paths."""
+
+
+def _present(path):
+    try:
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def whisper_missing():
+    folder = MODELS / "whisper-small"
+    required = ("config.json", "preprocessor_config.json", "model.safetensors")
+    return (not all(_present(folder / name) for name in required)
+            or not (_present(folder / "tokenizer.json")
+                    or (_present(folder / "vocab.json") and _present(folder / "merges.txt"))))
+
+
+def hy_ready():
+    return _present(SERVER) and _present(GGUF)
+
+
+def opus_ready():
+    files = ("config.json", "source.spm", "target.spm", "vocab.json")
+    return (all(_present(OPUS / name) for name in files)
+            and any(_present(OPUS / name) for name in ("pytorch_model.bin", "model.safetensors")))
+
+
+def translation_failure(exc, mode):
+    """Raw backend errors can contain machine paths or server command lines."""
+    if isinstance(exc, TranslationIssue):
+        return str(exc)
+    if isinstance(exc, FileNotFoundError):
+        return "缺少权重或运行文件，请检查 models 目录后重试。"
+    if "out of memory" in str(exc).lower() or isinstance(exc, MemoryError):
+        return "内存或显存不足，请关闭占用资源的程序后重试。"
+    if isinstance(exc, TimeoutError):
+        return "本地模型响应超时，请稍后重试。"
+    name = "Hy-MT2" if mode.startswith("hy-") else "OPUS-MT"
+    hint = "可尝试同一模型的 CPU 模式。" if mode.endswith("-gpu") else "请检查模型文件与依赖后重试。"
+    return f"{name} 未能完成翻译。{hint}"
+
+
 def review_reason(row: Line) -> str:
     """Flag possible loss of meaning, without silently rewriting facts."""
     reasons = []
+    # Flag repeated phrases for listening, never discard speech as a presumed ASR error.
+    tokens = re.findall(r"[a-z]+", row.english.lower())
+    if any(tokens[i:i+n] == tokens[i+n:i+2*n] == tokens[i+2*n:i+3*n]
+           for n in range(2, 7) for i in range(len(tokens) - 3*n + 1)):
+        reasons.append("原文重复")
+    if re.search(r"\bslaves?\b", row.english, re.I) and "奴隶" in row.chinese and re.search(
+            r"\b(?:replic\w*|master|catch up|server|writes?|rights? to a slave)\b", row.english, re.I):
+        reasons.append("主从术语")
+    if re.search(r"\bacid[- ]compliant\b", row.english, re.I) and "ACID" not in row.chinese.upper():
+        reasons.append("ACID 术语")
     if MATH_CONTEXT.search(row.english):
         for a, b in PRODUCT.findall(row.english):
             if not re.search(fr"{a}\s*[×x*]\s*{b}", row.chinese, re.I):
@@ -76,8 +141,21 @@ def review_reason(row: Line) -> str:
         reasons.append("否定")
     if re.search(r"\bonly\b", row.english, re.I) and not re.search(r"[仅只限唯才]", row.chinese):
         reasons.append("限定词")
+    if re.search(r"\b(?:if|unless|provided that)\b", row.english, re.I) and not re.search(
+            r"如果|若|假如|假设|要是|除非|只要|是否|的话|当.+时|一旦|前提", row.chinese):
+        reasons.append("条件")
+    if re.search(r"\b(?:chances are|probably|likely)\b", row.english, re.I) and not re.search(
+            r"可能|或许|大概|很有机会|多半|大概率|很有希望|很有把握|也许", row.chinese):
+        reasons.append("可能性")
+    for bound, expected in (("least", "至少|最少|不低于|不少于|以上"),
+                            ("most", "至多|最多|不多于|不超过|以下")):
+        if re.search(rf"\bat {bound}\b", row.english, re.I) and not re.search(expected, row.chinese):
+            reasons.append("数量界限")
+            break
+    if re.search(r"\d\s*%|\bper ?cent\b", row.english, re.I) and not re.search(r"[%％]|百分之", row.chinese):
+        reasons.append("百分比")
     # A correct-looking translation can invert which quantity is larger.
-    if re.search(r"\b(?:more|less|greater|fewer|smaller|higher|lower)\b"
+    if re.search(r"\b(?:more|less|greater|larger|fewer|smaller|higher|lower)\b"
                  r"[^.?!]{0,45}\b(?:than|relative to)\b", row.english, re.I):
         reasons.append("比较方向")
     return "、".join(reasons)
@@ -86,19 +164,23 @@ def review_reason(row: Line) -> str:
 @contextmanager
 def engine(mode, cancelled):
     if mode.startswith("hy-"):
-        if not SERVER.is_file() or not GGUF.is_file():
-            raise FileNotFoundError("缺少 models 下的 Hy-MT2 权重或 llama-vulkan/llama-server.exe，请切换到 OPUS-MT。")
+        if not hy_ready():
+            alternative = "也可选择 OPUS-MT · CPU。" if opus_ready() else ""
+            raise TranslationIssue("请补齐 models 下的 Hy-MT2 权重和 llama-vulkan/llama-server.exe "
+                                   "后再次点击“生成双语字幕”。" + alternative)
         with open_translator(SERVER, GGUF, mode == "hy-gpu", cancelled) as model:
             yield model.translate
         return
-    if not (OPUS / "config.json").is_file():
-        raise FileNotFoundError("请先把英中翻译模型放到 models/opus-mt-en-zh。")
+    if not opus_ready():
+        alternative = "也可选择 Hy-MT2 · CPU。" if hy_ready() else ""
+        raise TranslationIssue("请补齐 models/opus-mt-en-zh 下的配置、词表和权重后再次点击“生成双语字幕”。"
+                               + alternative)
     import torch
     from .translation_core import LocalTranslator
 
     device = "cuda" if mode == "opus-gpu" else "cpu"
     if device == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("未检测到 CUDA，请选择 CPU 模式。")
+        raise TranslationIssue("未检测到 CUDA，请选择 OPUS-MT 的 CPU 模式。")
     if device == "cpu":
         torch.set_num_threads(min(6, os.cpu_count() or 1))
     model = LocalTranslator(OPUS, device, ADAPTER if ADAPTER.is_file() else None)
@@ -106,7 +188,8 @@ def engine(mode, cancelled):
     def translate(source):
         tokens = model.tokenizer(model.prefix + source)["input_ids"]
         if len(tokens) > 192:
-            raise ValueError("原文超过 OPUS-MT 的输入限制，请缩短该段或使用 Hy-MT2。")
+            raise TranslationIssue("原文超过 OPUS-MT 的输入限制，请缩短该段。" +
+                                   ("也可选择 Hy-MT2。" if hy_ready() else ""))
         return model.translate_many([source])[0]
 
     yield translate
@@ -133,30 +216,39 @@ def context_for(rows, index):
     return before, after
 
 
-def translate_rows(rows, mode, previous, progress, cancelled):
+def translate_rows(rows, mode, previous, progress, cancelled, *, use_context=True):
     # Cache raw output. The surrounding text may have changed since the previous edit.
     sources = [r.english for r in rows]
     raw, pending, keys = {}, {}, []
     for i, source in enumerate(sources):
-        before, after = context_for(rows, i) if mode.startswith("hy-") else ("", "")
-        key = json.dumps([before, source, after], ensure_ascii=False)
+        before, after = context_for(rows, i) if use_context and mode.startswith("hy-") else ("", "")
+        parts = [before, source, after]
+        prepared = model_input(source)
+        if mode.startswith("hy-"):
+            revised = hy_input(prepared)
+            hint = comparison_hint(revised)
+            if revised != prepared or hint:
+                # Refresh only entries affected by a changed prompt.
+                parts.extend([revised, hint])
+            prepared = revised
+        key = json.dumps(parts, ensure_ascii=False)
         keys.append(key)
         if not re.search("[a-zA-Z]", source):
             raw[key] = source
         elif previous.get(key):
             raw[key] = previous[key]
         else:
-            pending[key] = (source, before, after)
+            pending[key] = (i, prepared, before, after)
     if pending:
         with engine(mode, cancelled) as translate:
-            for j, (key, (source, before, after)) in enumerate(pending.items(), 1):
+            for j, (key, (index, prepared, before, after)) in enumerate(pending.items(), 1):
                 if cancelled():
                     raise InterruptedError
                 progress(j, len(pending))
                 extra = {"before": before, "after": after} if before or after else {}
-                result = translate(model_input(source), **extra).strip()
+                result = translate(prepared, **extra).strip()
                 if not result:
-                    raise ValueError(f"第 {sources.index(source)+1} 段译文为空。")
+                    raise TranslationIssue(f"第 {index+1} 段译文为空，请核对原文后重试。")
                 raw[key] = result
     if cancelled():
         raise InterruptedError

@@ -79,8 +79,8 @@ def run(folder, names, baseline=False):
                     def progress(index, total):
                         if index % 10 == 0:
                             print(name, index, total, round(monotonic()-start), flush=True)
-                    mode = "plain" if baseline else "hy-gpu"
-                    result, raw, count = translate_rows(rows, mode, {}, progress, lambda: False)
+                    result, raw, count = translate_rows(rows, "hy-gpu", {}, progress, lambda: False,
+                                                        use_context=not baseline)
                     assert len(result) == len(rows) and all(r.chinese for r in result)
                     sample["translations"] = [r.chinese for r in result]
                     sample["review"] = [review_reason(r) for r in result]

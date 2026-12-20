@@ -13,6 +13,13 @@ from urllib.error import URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 
+def comparison_hint(english: str) -> str:
+    """Disambiguate a negated comparative without supplying a subject or answer."""
+    if re.search(r"\bnothing is (?:probably )?less essential\b[^.?!]{0,50}\bthan\b", english, re.I):
+        return "注意英文比较级的方向，保留否定和不确定性。more 表示更多，less 表示更少，less essential 表示更不重要。\n"
+    return ""
+
+
 @contextmanager
 def open_translator(executable: Path, model: Path, gpu: bool, cancelled=lambda: False):
     """Keep one model loaded for the current recording and stop it on exit."""
@@ -78,6 +85,7 @@ class GeneralTranslator:
                 "不要翻译前后文或重复原文。保留数字、否定、限定词和公式。\n"
                 f"前文（仅参考）：{before}\n后文（仅参考）：{after}\n当前片段：{english}"
             )
+        prompt = comparison_hint(english) + prompt
         request = Request(
             f"{self.address}/v1/chat/completions",
             data=json.dumps({

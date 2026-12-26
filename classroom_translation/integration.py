@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import re
 
-from .course_terms import apply_course_terms
+from .course_terms import apply_course_terms, engineering_terms
 from .general_translation import comparison_hint, open_translator
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
@@ -15,6 +15,7 @@ GGUF = MODELS / "Hy-MT2-1.8B-Q4_K_M.gguf"
 SERVER = MODELS / "llama-vulkan" / "llama-server.exe"
 OPUS = MODELS / "opus-mt-en-zh"
 ADAPTER = MODELS / "classroom_adapter.safetensors"
+STEM_ADAPTER = MODELS / "academic-opus" / "classroom_adapter.safetensors"
 PRODUCT = re.compile(r"\b([a-z])\s+cross\s+([a-z])\b", re.I)
 MATH_CONTEXT = re.compile(r"\b(?:sets?|subsets?|graphs?|vertices|vectors?|products?|matri(?:x|ces))\b", re.I)
 QUANTITY_COMPARISON = re.compile(
@@ -178,12 +179,15 @@ def engine(mode, cancelled):
     import torch
     from .translation_core import LocalTranslator
 
-    device = "cuda" if mode == "opus-gpu" else "cpu"
+    device = "cuda" if mode.endswith("-gpu") else "cpu"
+    adapter = STEM_ADAPTER if mode.startswith("stem-") else ADAPTER
+    if mode.startswith("stem-") and not adapter.is_file():
+        raise TranslationIssue("未找到工科适配权重，请切换到 OPUS-MT 课程版或重新训练。")
     if device == "cuda" and not torch.cuda.is_available():
         raise TranslationIssue("未检测到 CUDA，请选择 OPUS-MT 的 CPU 模式。")
     if device == "cpu":
         torch.set_num_threads(min(6, os.cpu_count() or 1))
-    model = LocalTranslator(OPUS, device, ADAPTER if ADAPTER.is_file() else None)
+    model = LocalTranslator(OPUS, device, adapter if adapter.is_file() else None)
 
     def translate(source):
         tokens = model.tokenizer(model.prefix + source)["input_ids"]
@@ -198,7 +202,8 @@ def engine(mode, cancelled):
 def cache_key(mode):
     """Invalidate translations when the selected local weights change."""
     paths = [SERVER, GGUF] if mode.startswith("hy-") else [
-        OPUS / "pytorch_model.bin", OPUS / "model.safetensors", ADAPTER]
+        OPUS / "pytorch_model.bin", OPUS / "model.safetensors",
+        STEM_ADAPTER if mode.startswith("stem-") else ADAPTER]
     return "v3:" + mode + ":" + ",".join(str(p.stat().st_mtime_ns) if p.is_file() else "-" for p in paths)
 
 
@@ -256,6 +261,8 @@ def translate_rows(rows, mode, previous, progress, cancelled, *, use_context=Tru
     for i, row in enumerate(rows):
         neighbors = " ".join(sources[max(0, i-1):i] + sources[i+1:i+2])
         target = apply_course_terms(row.english, raw[keys[i]], neighbors)
+        if mode.startswith("stem-"):
+            target = engineering_terms(row.english, target)
         output.append(replace(row, chinese=target))
     return output, raw, len(pending)
 

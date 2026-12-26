@@ -6,6 +6,8 @@ import re
 
 from study.salience_core import identify_salience, train_salience_model
 from study.summary_core import summarize_text
+from academic import matches
+from academic.focus import annotate, continuation, DEFINITION
 
 
 EVENT_CUE = re.compile(
@@ -40,6 +42,7 @@ class KnowledgeCard:
     content: str
     reason: str
     evidence: tuple[Evidence, ...]
+    spans_next: bool = False
 
 
 def generate_knowledge_cards(
@@ -48,12 +51,41 @@ def generate_knowledge_cards(
     """Select and merge exact excerpts within a single transcript revision."""
     grouped: dict[str, list[Evidence]] = {}
     reasons: dict[str, str] = {}
+    joined = set()
     audio_path = Path(transcript["audio"])
     for index, segment in enumerate(transcript["segments"], start=1):
         original = segment["text"]
         text = original.strip()
         start, end = segment["start_s"], segment["end_s"]
         if not text or start is None or end is None or not 0 <= start < end:
+            continue
+        if matches(text) or DEFINITION.search(text):
+            # Keep only the important sentences, never attach the glossary as a quotation.
+            tail = continuation(transcript["segments"], index-1)
+            if tail:
+                text += " " + tail
+            selected = [(sentence, terms, reason)
+                        for sentence, terms, label, reason in annotate(text) if label == "important"]
+            if not selected:
+                continue
+            text = " ".join(s[0] for s in selected)
+            reason = selected[0][2]
+            terms = list(dict.fromkeys(t["zh"] for s in selected for t in s[1]))
+            if terms:
+                reason += " · " + "、".join(terms)
+            reasons.setdefault(text, reason)
+            grouped.setdefault(text, []).append(Evidence(
+                recording_id, revision_id, f"{revision_id}:{index}",
+                audio_path, start, end, original,
+            ))
+            if tail and text.endswith(tail):
+                joined.add(text)
+                following = transcript["segments"][index]
+                grouped[text].append(Evidence(
+                    recording_id, revision_id, f"{revision_id}:{index+1}",
+                    audio_path, following["start_s"], following["end_s"], following["text"],
+                ))
+                reasons[text] += " · 跨段定义，请核对两段录音"
             continue
         if EVENT_CUE.search(text):
             # A single ASR chunk can contain both a definition and an assignment.
@@ -79,8 +111,12 @@ def generate_knowledge_cards(
     cards = []
     for text, evidence in grouped.items():
         title = summarize_text(text)["title"]
+        if terms := matches(text):
+            title = terms[0]["zh"] + "  " + terms[0]["term"]
+        elif definition := DEFINITION.search(text):
+            title = "定义  " + next(part for part in definition.groups() if part)
         if title == "Untitled Knowledge":
             title = text
         cards.append(KnowledgeCard(title if len(title) <= 32 else title[:32] + "…",
-                                   text, reasons[text], tuple(evidence)))
+                                   text, reasons[text], tuple(evidence), text in joined))
     return cards

@@ -120,6 +120,15 @@ def run(args, root):
     assert w.final_transcript and w.final_transcript["segments"], w.status.text()
     if args.workflow:
         verify_missing_translation(w, root)
+    if args.output:
+        args.output.mkdir(exist_ok=True, parents=True)
+        w.tabs.setCurrentWidget(w.study_panel)
+        w.layout().activate()
+        w.grab()
+        w.study_panel.table.resizeRowsToContents()
+        app.processEvents()
+        w.grab().save(str(args.output / "focus.png"))
+        print("标注", w.study_panel.count.text(), flush=True)
     panel = w.subtitles
     panel.output.setMuted(True)
     segments = w.final_transcript["segments"]
@@ -183,7 +192,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path)
     parser.add_argument("--modes", nargs="+", default=["opus-cpu"],
-                        choices=["opus-cpu", "opus-gpu", "hy-gpu", "hy-cpu"])
+                        choices=["opus-cpu", "opus-gpu", "hy-gpu", "hy-cpu", "stem-cpu", "stem-gpu"])
     parser.add_argument("--output", type=Path)
     parser.add_argument("--workflow", action="store_true", help="检查模型缺失恢复、纠错、字幕复核、知识卡与日程候选")
     with TemporaryDirectory() as directory:

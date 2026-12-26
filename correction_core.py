@@ -14,6 +14,11 @@ MODEL_PATH = Path(__file__).resolve().parent / "experiments" / "correction" / "m
 THRESHOLD = 0.75
 
 TERMS = {
+    "sensor note": ("sensor node", r"\b(?:wireless|gateway|battery|telemetry|iot)\b", "sensor_node", 1),
+    "cash miss": ("cache miss", r"\b(?:memory|processor|latency|cpu|cache)\b", "cache_miss", 1),
+    "gradient decent": ("gradient descent", r"\b(?:learning|optimizer|loss|weights|training)\b", "gradient_descent", 1),
+    "low past filter": ("low pass filter", r"\b(?:signal|frequency|frequencies|cutoff)\b", "low_pass_filter", 1),
+    "bit era rate": ("bit error rate", r"\b(?:channel|receiver|noise|transmission)\b", "bit_error_rate", 1),
     "递规": ("递归", r"函数|调用|基例|基准|终止|栈|算法|斐波那契", "recursion", 1),
     "字点": ("字典", r"键|值|映射|容器|哈希|存储", "dictionary", 1),
     "元祖": ("元组", r"元素|不可变|容器|列表|解包|括号", "tuple", 1),

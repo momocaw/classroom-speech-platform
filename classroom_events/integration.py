@@ -25,6 +25,14 @@ class EventWorkflow:
         for parent in parents:
             for segment in split_sentences(parent):
                 for proposal in self.service.analyze(segment):
+                    from .classifier import classify
+                    try:
+                        category = classify(segment.text)
+                        advice = ("分类器与规则一致，仍需核对日期和操作" if category == proposal.kind
+                                  else "分类器与规则不一致，请检查是否确有此项安排及类别是否正确")
+                    except (ImportError, OSError, ValueError):
+                        advice = "分类器不可用，仅供规则初筛"
+                    proposal = replace(proposal, issues=proposal.issues + (advice,))
                     # 源自音频块时不声称理解了上下文或完整语义。
                     proposal = replace(proposal, issues=proposal.issues + ("来自音频分块；请核对原文及相邻片段，避免跨块漏识别或重复",))
                     proposals.append(proposal)

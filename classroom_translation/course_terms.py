@@ -3,6 +3,38 @@
 import re
 
 
+def engineering_terms(source: str, target: str) -> str:
+    """Conservative sense selection in the optional engineering translation profile."""
+    text = re.sub(r"[-‐‑–]+", " ", source.casefold())
+    if re.search(r"\bweights?\b", text) and re.search(
+            r"\b(neural network|training|gradient|learning rate|optimizer|backpropagation)\b", text):
+        if not re.search(r"\b(patient|body|person|child|kg|pounds?)\b", text):
+            target = target.replace("体重", "权重")
+    if re.search(r"\bbinary search\b", text):
+        target = target.replace("二分搜索", "二分查找")
+        if re.search(r"\b(?:ordered|sorted) data\b", text):
+            target = re.sub("订购(?:的)?数据", "有序数据", target)
+    if "signal to noise ratio" in text:
+        target = re.sub("信号[对与]噪声比", "信噪比", target)
+    if "edge computing" in text:
+        target = re.sub("边线?计算", "边缘计算", target)
+    if "noisy signal" in text:
+        target = target.replace("噪音信号", "含噪信号")
+    if "sorted array" in text:
+        target = re.sub("(?:分类的|排序的|已排序的)阵列", "有序数组", target)
+    if "programming assignment" in text:
+        target = target.replace("你的节目", "你的编程作业")
+    if "low pass filter" in text:
+        target = target.replace("低通滤波过滤器", "低通滤波器")
+    if "dynamic programming" in text:
+        target = target.replace("动态程序", "动态规划")
+    if "deadlock" in text and re.search(r"\b(locking|threads?|processes|mutex)\b", text):
+        target = target.replace("僵局", "死锁")
+    if "demodulation" in text and "receiver" in text:
+        target = target.replace("降级后", "解调后")
+    return target
+
+
 DATABASE_CONTEXT = re.compile(
     r"\b(?:database|dbms|neo4j|sql|acid|roll(?:back|ed back)|savepoint|"
     r"serializab\w*|abort\w*|isolation|concurrency|coordinator)\b", re.I

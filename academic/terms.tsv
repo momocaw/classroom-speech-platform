@@ -1,0 +1,61 @@
+field	term	zh	definition	translation	probe
+物联网	Internet of Things	物联网	The Internet of Things connects physical devices to networks.	物联网将物理设备连接到网络。	How do we secure the Internet of Things?
+物联网	sensor node	传感器节点	A sensor node collects measurements from its environment.	传感器节点采集环境测量数据。	Check the battery of each sensor node.
+物联网	edge computing	边缘计算	Edge computing processes data close to its source.	边缘计算在靠近数据源的位置处理数据。	Can edge computing reduce network traffic?
+物联网	gateway	网关	A gateway connects networks that may use different protocols.	网关连接可能使用不同协议的网络。	All readings pass through the gateway.
+物联网	message broker	消息代理	A message broker forwards messages to subscribers.	消息代理向订阅者转发消息。	What happens when the message broker fails?
+物联网	publish and subscribe	发布与订阅	Publish and subscribe separates senders from receivers.	发布与订阅将发送方和接收方分离。	Describe the publish and subscribe model.
+物联网	firmware	固件	Firmware controls the hardware inside the device.	固件控制设备内部的硬件。	Install the latest firmware on the board.
+物联网	actuator	执行器	An actuator converts a control signal into physical action.	执行器将控制信号转换为物理动作。	Which actuator opens the valve?
+物联网	duty cycle	占空比	The duty cycle measures the fraction of time a signal is active.	占空比衡量信号有效时间所占的比例。	We can reduce the duty cycle to save energy.
+物联网	telemetry	遥测	Telemetry transmits measurements to a remote system.	遥测将测量数据传送到远程系统。	The dashboard displays live telemetry.
+物联网	microcontroller	微控制器	A microcontroller integrates memory and a processor on one chip.	微控制器将存储器和处理器集成在一个芯片上。	Connect the microcontroller to a temperature sensor.
+物联网	wireless sensor network	无线传感器网络	A wireless sensor network links distributed sensing devices.	无线传感器网络连接分布式传感设备。	Design a wireless sensor network for a farm.
+计算机	binary search	二分查找	Binary search requires a sorted list.	二分查找要求列表有序。	Why does binary search skip half of the array?
+计算机	hash table	哈希表	A hash table maps keys to storage locations.	哈希表将键映射到存储位置。	Insert the new key into the hash table.
+计算机	time complexity	时间复杂度	Time complexity describes how running time grows with input size.	时间复杂度描述运行时间随输入规模增长的规律。	Compare the time complexity of both algorithms.
+计算机	linked list	链表	A linked list stores elements in connected nodes.	链表将元素存储在相互连接的节点中。	Remove the first node from the linked list.
+计算机	depth first search	深度优先搜索	Depth first search explores a path before backtracking.	深度优先搜索先沿路径探索再回溯。	Trace depth first search on this graph.
+计算机	breadth first search	广度优先搜索	Breadth first search visits vertices level by level.	广度优先搜索逐层访问顶点。	Why does breadth first search use a queue?
+计算机	deadlock	死锁	A deadlock can occur when processes wait for each other indefinitely.	进程无限期地相互等待可能导致死锁。	Can this locking order cause a deadlock?
+计算机	virtual memory	虚拟内存	Virtual memory separates logical addresses from physical addresses.	虚拟内存将逻辑地址与物理地址分离。	The operating system manages virtual memory.
+计算机	recursion	递归	Recursion needs a stopping condition to terminate.	递归需要终止条件才能结束。	Replace recursion with an explicit stack.
+计算机	cache miss	缓存未命中	A cache miss occurs when the requested data is absent from the cache.	缓存中没有所请求的数据时就会发生缓存未命中。	How expensive is a cache miss?
+计算机	dynamic programming	动态规划	Dynamic programming reuses solutions to overlapping subproblems.	动态规划复用重叠子问题的解。	Solve this problem using dynamic programming.
+计算机	operating system	操作系统	An operating system manages hardware resources.	操作系统管理硬件资源。	How does the operating system schedule threads?
+人工智能	gradient descent	梯度下降	Gradient descent updates parameters in the negative gradient direction.	梯度下降沿负梯度方向更新参数。	Use gradient descent to minimize the objective.
+人工智能	backpropagation	反向传播	Backpropagation uses the chain rule to compute gradients.	反向传播使用链式法则计算梯度。	Which values must we store for backpropagation?
+人工智能	learning rate	学习率	The learning rate controls the size of an update.	学习率控制更新步长。	Try a smaller learning rate during training.
+人工智能	overfitting	过拟合	Overfitting can reduce performance on unseen data.	过拟合可能降低模型在未见数据上的表现。	Can we detect overfitting with a validation set?
+人工智能	loss function	损失函数	A loss function measures prediction error.	损失函数衡量预测误差。	Choose a loss function for this task.
+人工智能	neural network	神经网络	A neural network learns weights from training examples.	神经网络从训练样本中学习权重。	How many layers does this neural network have?
+人工智能	attention mechanism	注意力机制	An attention mechanism assigns weights to relevant information.	注意力机制为相关信息分配权重。	Visualize the attention mechanism in the encoder.
+人工智能	convolution	卷积	Convolution combines a signal with a kernel.	卷积将信号与卷积核结合。	Apply convolution to the input image.
+人工智能	regularization	正则化	Regularization can limit model complexity.	正则化可以限制模型复杂度。	What is the effect of regularization on the weights?
+人工智能	activation function	激活函数	A nonlinear activation function enables more complex mappings.	非线性激活函数使更复杂的映射成为可能。	Plot the output of the activation function.
+人工智能	training set	训练集	The training set provides examples for fitting model parameters.	训练集为拟合模型参数提供样本。	How large is the training set?
+人工智能	validation set	验证集	The validation set helps us select hyperparameters.	验证集帮助我们选择超参数。	Evaluate this checkpoint on the validation set.
+电子信息	operational amplifier	运算放大器	An operational amplifier amplifies a voltage difference.	运算放大器放大电压差。	Connect the output of the operational amplifier.
+电子信息	low pass filter	低通滤波器	A low pass filter attenuates high frequencies.	低通滤波器衰减高频分量。	Draw the response of a low pass filter.
+电子信息	sampling frequency	采样频率	The sampling frequency is the number of samples per second.	采样频率是每秒的采样次数。	Double the sampling frequency for this experiment.
+电子信息	aliasing	混叠	Insufficient sampling can cause aliasing.	采样不足可能导致混叠。	How can we prevent aliasing in this signal?
+电子信息	Fourier transform	傅里叶变换	The Fourier transform reveals the frequency content of a signal.	傅里叶变换揭示信号的频率成分。	Compute the Fourier transform of this pulse.
+电子信息	analog to digital converter	模数转换器	An analog to digital converter produces digital codes from analog inputs.	模数转换器将模拟输入转换为数字编码。	Select an analog to digital converter for the circuit.
+电子信息	feedback loop	反馈回路	A feedback loop returns part of the output to the input.	反馈回路将部分输出送回输入端。	What happens if we open the feedback loop?
+电子信息	cutoff frequency	截止频率	The cutoff frequency marks a boundary of the passband.	截止频率标志通带的一个边界。	Find the cutoff frequency from the plot.
+电子信息	capacitor	电容器	A capacitor stores energy in an electric field.	电容器在电场中储存能量。	Measure the voltage across the capacitor.
+电子信息	impedance	阻抗	Impedance relates voltage and current in an alternating current circuit.	阻抗描述交流电路中电压与电流的关系。	Calculate the input impedance at this frequency.
+电子信息	quantization	量化	Quantization maps values to a discrete set of levels.	量化将数值映射到一组离散电平。	How much noise does quantization introduce?
+电子信息	transistor	晶体管	A transistor can act as an electronic switch.	晶体管可以用作电子开关。	Explain the role of the transistor in this circuit.
+通信	signal to noise ratio	信噪比	The signal to noise ratio compares signal power with noise power.	信噪比衡量信号功率与噪声功率之比。	Estimate the signal to noise ratio at the receiver.
+通信	bit error rate	误码率	The bit error rate is the fraction of bits received incorrectly.	误码率是接收错误的比特所占的比例。	Measure the bit error rate over this channel.
+通信	channel capacity	信道容量	Channel capacity limits the rate of reliable communication.	信道容量限制可靠通信的速率。	Does higher bandwidth increase channel capacity?
+通信	carrier frequency	载波频率	The carrier frequency determines the location of the carrier in the spectrum.	载波频率决定载波在频谱中的位置。	Adjust the carrier frequency on the transmitter.
+通信	amplitude modulation	调幅	Amplitude modulation varies the amplitude of a carrier.	调幅改变载波的幅度。	Compare amplitude modulation with other methods.
+通信	frequency modulation	调频	Frequency modulation varies the instantaneous frequency of a carrier.	调频改变载波的瞬时频率。	We use frequency modulation in this example.
+通信	multipath fading	多径衰落	Multiple propagation paths can cause multipath fading.	多条传播路径可能引起多径衰落。	Why is multipath fading common in cities?
+通信	packet loss	丢包	Packet loss occurs when packets fail to reach their destination.	数据包未能到达目的地时就发生了丢包。	How does packet loss affect a video call?
+通信	bandwidth	带宽	Bandwidth measures the width of a frequency band.	带宽衡量频带的宽度。	What bandwidth does this application require?
+通信	orthogonal frequency division multiplexing	正交频分复用	Orthogonal frequency division multiplexing uses multiple orthogonal subcarriers.	正交频分复用使用多个正交子载波。	Explain orthogonal frequency division multiplexing in your own words.
+通信	error correction	纠错	Error correction uses redundancy to recover damaged data.	纠错利用冗余信息恢复受损数据。	The receiver performs error correction after demodulation.
+通信	base station	基站	A base station provides a radio link to mobile devices.	基站为移动设备提供无线电链路。	Estimate the distance to the nearest base station.

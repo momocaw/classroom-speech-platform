@@ -45,7 +45,7 @@ def train(rows: list[dict]) -> dict:
         feature: (counter[True] + 1) / (sum(counter.values()) + 2)
         for feature, counter in sorted(counts.items())
     }
-    return {"version": 1, "scores": scores}
+    return {"version": 2, "scores": scores}
 
 
 def evaluate(rows: list[dict], model: dict, method: str) -> dict:

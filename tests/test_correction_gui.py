@@ -113,3 +113,10 @@ class CorrectionGuiTest(unittest.TestCase):
         self.assertEqual(
             len(self.window.revisions.history(self.window.session_token, transcript_id)), 1,
         )
+
+    def test_transcription_warning_is_visible_after_revision_load(self):
+        result = transcript(self.source)
+        result["audio_warnings"] = ["解码时跳过 1 个损坏音频包，首个位置约为 20.00 秒。"]
+        self.window.show_result(result)
+        self.assertIn("损坏音频包", self.window.status.text())
+        self.assertIn("20.00 秒", self.window.status.text())

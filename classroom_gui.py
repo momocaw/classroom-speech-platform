@@ -430,6 +430,9 @@ class ClassroomWindow(QWidget):
         self.status.setText(f"转写完成 · {result['device'].upper()}")
         if self.session_token and result["segments"]:
             self.load_revision()
+        warnings = result.get("audio_warnings", [])
+        if warnings:
+            self.status.setText(self.status.text() + "\n" + " ".join(warnings))
 
     def apply_revision(self, revision: Revision | None):
         if self.original_transcript is None:

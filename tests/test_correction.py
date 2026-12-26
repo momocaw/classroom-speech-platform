@@ -41,6 +41,26 @@ class CorrectionTest(unittest.TestCase):
             "The file name is pie thon script.",
         )
 
+    def test_cloud_terms_need_matching_context_and_are_mode_independent(self):
+        cached = "The cache cluster stores Metacash keys on different nodes."
+        acid = "Neo4j transactions compare asset properties with ACID."
+        self.assertEqual(
+            correct_text(cached, FAITHFUL),
+            "The cache cluster stores Memcached keys on different nodes.",
+        )
+        self.assertEqual(
+            correct_text(acid, FAITHFUL),
+            "Neo4j transactions compare ACID properties with ACID.",
+        )
+        self.assertEqual(
+            correct_text("嗯，缓存键在 Metacash cluster。", CLEAN),
+            "缓存键在 Memcached cluster。",
+        )
+        self.assertEqual(correct_text("Mcash attended class.", FAITHFUL),
+                         "Mcash attended class.")
+        quoted = 'The lecture quotes “asset properties” while discussing the database.'
+        self.assertEqual(correct_text(quoted, FAITHFUL), quoted)
+
     def test_training_is_reproducible_and_reduces_overcorrection(self):
         with DATASET.open(encoding="utf-8", newline="") as file:
             rows = list(csv.DictReader(file, delimiter="\t"))

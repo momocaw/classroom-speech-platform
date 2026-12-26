@@ -45,6 +45,18 @@ train-43	train	clean	我听到一个词，迭带。	我听到一个词，迭带�
 train-44	train	clean	呃，周三上午 10:15 之前不要上传。	周三上午 10:15 之前不要上传。	周三|上午|10:15|不要
 train-45	train	clean	We write the string “Um, hello” in the code.	We write the string “Um, hello” in the code.	“Um, hello”
 train-46	train	clean	Umm, the pie thon interpreter is ready.	the Python interpreter is ready.	
+train-47	train	faithful	The Metacash cluster stores cache keys.	The Memcached cluster stores cache keys.	cache|keys
+train-48	train	faithful	Mcash nodes keep cached data.	Memcached nodes keep cached data.	nodes|data
+train-49	train	faithful	The cache cluster uses Metacash nodes.	The cache cluster uses Memcached nodes.	cache|cluster|nodes
+train-50	train	faithful	Keys are stored by Mcash in the cache.	Keys are stored by Memcached in the cache.	Keys|cache
+train-51	train	faithful	Metacash distributes cached values across nodes.	Memcached distributes cached values across nodes.	cache|nodes
+train-52	train	faithful	The Mcash cluster stores keys for cached data.	The Memcached cluster stores keys for cached data.	cluster|keys|data
+train-53	train	faithful	The Neo4j graph database exposes asset properties.	The Neo4j graph database exposes ACID properties.	Neo4j|database
+train-54	train	faithful	Neo4j transactions follow asset properties.	Neo4j transactions follow ACID properties.	Neo4j|transactions
+train-55	train	faithful	The database checks consistency and asset properties.	The database checks consistency and ACID properties.	database|consistency
+train-56	train	faithful	Graph database transactions use asset properties.	Graph database transactions use ACID properties.	database|transactions
+train-57	train	faithful	ACID describes transactions while asset properties appears on this slide.	ACID describes transactions while asset properties appears on this slide.	ACID|transactions
+train-58	train	faithful	The graph database compares ACID with asset properties.	The graph database compares ACID with ACID properties.	database|ACID
 validation-01	validation	faithful	新的递规函数会使用调用栈。	新的递归函数会使用调用栈。	
 validation-02	validation	faithful	字点的键通常不可变。	字典的键通常不可变。	
 validation-03	validation	faithful	Use panda s to import the data frame.	Use pandas to import the data frame.	
@@ -61,6 +73,10 @@ validation-13	validation	clean	日程确认：呃，明天不提交。	日程确
 validation-14	validation	clean	唔，今天不安排考试。	今天不安排考试。	今天|不安排考试
 validation-15	validation	clean	Well, the source is underground.	Well, the source is underground.	
 validation-16	validation	clean	写下口令“嗯，开始”。	写下口令“嗯，开始”。	“嗯，开始”
+validation-17	validation	faithful	The cache cluster stores Metacash keys.	The cache cluster stores Memcached keys.	cache|cluster|keys
+validation-18	validation	faithful	Neo4j describes asset properties and transactions.	Neo4j describes ACID properties and transactions.	Neo4j|transactions
+validation-19	validation	faithful	The speaker calls the dog Mcash while showing the cluster.	The speaker calls the dog Mcash while showing the cluster.	Mcash|cluster
+validation-20	validation	faithful	The lecture quotes “asset properties” as its example.	The lecture quotes “asset properties” as its example.	“asset properties”
 test-01	test	faithful	我们用递规函数打印目录树。	我们用递归函数打印目录树。	
 test-02	test	faithful	字点的键必须唯一。	字典的键必须唯一。	必须
 test-03	test	faithful	这个元祖不能添加元素。	这个元组不能添加元素。	不能
@@ -97,3 +113,11 @@ test-33	test	clean	没有提交要求，考试时间待定。	没有提交要求
 test-34	test	clean	今天讲箭头寒数。	今天讲箭头函数。	今天
 test-35	test	clean	Use num pie to convert the array before Tuesday.	Use NumPy to convert the array before Tuesday.	Tuesday
 test-36	test	clean	周六下午三点的测验不改期。	周六下午三点的测验不改期。	周六|下午|三点|测验|不改期
+test-37	test	faithful	The Mcash cluster puts cache keys on different nodes.	The Memcached cluster puts cache keys on different nodes.	cluster|cache|keys|nodes
+test-38	test	faithful	Neo4j stores ACID details with the asset properties.	Neo4j stores ACID details with the ACID properties.	Neo4j|ACID
+test-39	test	faithful	The poster names a mascot Mcash beside the cluster diagram.	The poster names a mascot Mcash beside the cluster diagram.	Mcash|cluster
+test-40	test	faithful	The notes quote “asset properties” below a database heading.	The notes quote “asset properties” below a database heading.	“asset properties”
+test-41	test	clean	嗯，缓存键存储在 Metacash cluster。	缓存键存储在 Memcached cluster。	缓存键
+test-42	test	clean	呃，Neo4j transactions satisfy asset properties。	Neo4j transactions satisfy ACID properties。	transactions
+test-43	test	clean	The mascot is named Mcash beside the storage slide.	The mascot is named Mcash beside the storage slide.	Mcash
+test-44	test	clean	The slide quotes “asset properties” while defining database.	The slide quotes “asset properties” while defining database.	“asset properties”

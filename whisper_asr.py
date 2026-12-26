@@ -13,6 +13,7 @@ import webrtcvad
 from opencc import OpenCC
 from scipy.signal import resample_poly
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+from audio_decode import decode_audio, decode_audio_with_warnings
 
 
 MODEL_DIR = Path(__file__).resolve().parent / "models" / "whisper-small"
@@ -78,21 +79,6 @@ def speech_frames(audio: np.ndarray) -> np.ndarray:
     return detected & (rms >= MIN_FRAME_RMS)
 
 
-def decode_audio(path: Path) -> np.ndarray:
-    """Decode the first audio track to mono float32 at 16 kHz."""
-    resampler = av.AudioResampler(format="fltp", layout="mono", rate=SAMPLE_RATE)
-    blocks = []
-    with av.open(str(path)) as container:
-        if not container.streams.audio:
-            raise ValueError(f"音频轨道不存在：{path}")
-        for frame in container.decode(audio=0):
-            blocks.extend(part.to_ndarray()[0] for part in resampler.resample(frame))
-        blocks.extend(part.to_ndarray()[0] for part in resampler.resample(None))
-    if not blocks:
-        raise ValueError(f"音频内容为空：{path}")
-    return np.concatenate(blocks)
-
-
 class WhisperASR:
     """Keep the model loaded while processing multiple recordings."""
 
@@ -113,10 +99,9 @@ class WhisperASR:
         self, audio_path: Path, language: str | None = None, num_beams: int = 3
     ) -> dict:
         """Return the transcript and time offsets in seconds within the source file."""
-        result = self.transcribe_samples(
-            decode_audio(audio_path), SAMPLE_RATE, language, num_beams=num_beams,
-        )
-        return {"audio": str(audio_path.resolve()), **result}
+        audio, warnings = decode_audio_with_warnings(audio_path)
+        result = self.transcribe_samples(audio, SAMPLE_RATE, language, num_beams=num_beams)
+        return {"audio": str(audio_path.resolve()), **result, "audio_warnings": warnings}
 
     def transcribe_samples(
         self, audio: np.ndarray, sample_rate: int, language: str | None = None,

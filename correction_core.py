@@ -14,21 +14,44 @@ MODEL_PATH = Path(__file__).resolve().parent / "experiments" / "correction" / "m
 THRESHOLD = 0.75
 
 TERMS = {
-    "递规": ("递归", r"函数|调用|基例|基准|终止|栈|算法|斐波那契"),
-    "字点": ("字典", r"键|值|映射|容器|哈希|存储"),
-    "元祖": ("元组", r"元素|不可变|容器|列表|解包|括号"),
-    "迭带": ("迭代", r"循环|遍历|生成器|对象|次数|算法"),
-    "冒泡排续": ("冒泡排序", r"交换|相邻|比较|数组|算法"),
-    "pie thon": ("Python", r"\b(?:code|language|programming|script|interpreter|install)\b|代码|语言|解释器"),
-    "num pie": ("NumPy", r"\b(?:array|arrays|matrix|library|vector|vectors|import)\b|数组|矩阵"),
-    "panda s": ("pandas", r"\b(?:dataframe|data frame|library|import|csv|data analysis)\b|数据框|读表"),
+    "递规": ("递归", r"函数|调用|基例|基准|终止|栈|算法|斐波那契", "recursion", 1),
+    "字点": ("字典", r"键|值|映射|容器|哈希|存储", "dictionary", 1),
+    "元祖": ("元组", r"元素|不可变|容器|列表|解包|括号", "tuple", 1),
+    "迭带": ("迭代", r"循环|遍历|生成器|对象|次数|算法", "iteration", 1),
+    "冒泡排续": ("冒泡排序", r"交换|相邻|比较|数组|算法", "bubble_sort", 1),
+    "pie thon": (
+        "Python", r"\b(?:code|language|programming|script|interpreter|install)\b|代码|语言|解释器",
+        "python", 1,
+    ),
+    "num pie": (
+        "NumPy", r"\b(?:array|arrays|matrix|library|vector|vectors|import)\b|数组|矩阵",
+        "numpy", 1,
+    ),
+    "panda s": (
+        "pandas", r"\b(?:dataframe|data frame|library|import|csv|data analysis)\b|数据框|读表",
+        "pandas", 1,
+    ),
+    "metacash": (
+        "Memcached", r"cache|cluster|node|key|缓存|集群|节点|键", "memcached", 2,
+    ),
+    "mcash": (
+        "Memcached", r"cache|cluster|node|key|缓存|集群|节点|键", "memcached", 2,
+    ),
+    "asset properties": (
+        "ACID properties",
+        r"neo4j|graph database|database|transaction|consisten|acid|property model",
+        "acid_properties", 2,
+    ),
 }
 TERM_PATTERN = re.compile(
-    "|".join(re.escape(term) if not term.isascii()
-             else rf"(?<![a-zA-Z0-9_]){re.escape(term)}(?![a-zA-Z0-9_])" for term in TERMS),
+    "|".join(
+        re.escape(term) if not term.isascii()
+        else rf"(?<![a-zA-Z0-9_]){re.escape(term)}(?![a-zA-Z0-9_])"
+        for term in sorted(TERMS, key=len, reverse=True)
+    ),
     re.IGNORECASE | re.ASCII,
 )
-TERM_CUES = {term: re.compile(cue, re.IGNORECASE) for term, (_, cue) in TERMS.items()}
+TERM_CUES = {term: re.compile(cue, re.IGNORECASE) for term, (_, cue, _, _) in TERMS.items()}
 FILLER = re.compile(
     r"(?=(?:\A|(?<=[。！？!?；;，,]))[ \t]*"
     r"(?P<edit>(?P<word>嗯+|呃+|唔+|那个|就是|uh+|um+|well|so)[，,][ \t]*)"
@@ -70,10 +93,11 @@ class Edit:
     kind: str
     context: str
     protected: bool
+    key: str
 
     @property
     def feature(self) -> str:
-        return f"{self.kind}/{self.context}"
+        return f"{self.kind}:{self.key}/{self.context}"
 
 
 def protected_facts(text: str) -> tuple[str, ...]:
@@ -100,16 +124,17 @@ def candidates(text: str, mode: str) -> list[Edit]:
 
         for match in TERM_PATTERN.finditer(clause):
             term = match.group().lower()
-            window = clause[max(0, match.start() - 40):match.end() + 40]
-            context = "supported" if TERM_CUES[term].search(window) else "unclear"
-            edits.append(Edit(start + match.start(), start + match.end(), TERMS[term][0],
-                              "term", context, is_protected(*match.span())))
+            replacement, _, key, minimum_context_hits = TERMS[term]
+            cue_hits = len(TERM_CUES[term].findall(text))
+            context = "supported" if cue_hits >= minimum_context_hits else "unclear"
+            edits.append(Edit(start + match.start(), start + match.end(), replacement,
+                              "term", context, is_protected(*match.span()), key))
         if mode == CLEAN:
             for match in FILLER.finditer(clause):
                 left, right = match.span("edit")
                 context = "strong" if STRONG_FILLER.fullmatch(match["word"]) else "ambiguous"
                 edits.append(Edit(start + left, start + right, "", "filler", context,
-                                  is_protected(left, right)))
+                                  is_protected(left, right), ""))
     return sorted(edits, key=lambda item: item.start)
 
 
@@ -117,7 +142,7 @@ def candidates(text: str, mode: str) -> list[Edit]:
 def load_model() -> dict:
     with MODEL_PATH.open(encoding="utf-8") as file:
         model = json.load(file)
-    if model["version"] != 1:
+    if model["version"] != 2:
         raise ValueError("纠错模型格式不兼容，请重新训练。")
     return model
 

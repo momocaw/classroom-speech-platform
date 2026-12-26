@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 import sys
-from tempfile import gettempdir
 
 from PySide6.QtCore import QSignalBlocker, Qt, QThread, QUrl, Signal
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -19,7 +18,7 @@ from .transcribe_samples import segment_rows, sentence_rows, transcribe_audio
 
 ROOT = Path(__file__).resolve().parent
 DEMO_AUDIO = ROOT / "data" / "mit6006-dfs-demo.wav"
-LOCAL_MODELS = Path(gettempdir()) / "bilingual-classroom-local-runtime" / "models"
+LOCAL_MODELS = ROOT.parent / "models"
 DEFAULT_ADAPTER = ROOT / "runs" / "technical-pilot" / "classroom_adapter.safetensors"
 
 STYLE = """
@@ -387,7 +386,7 @@ def main():
     parser.add_argument("--quality", action="store_true", help="使用 Whisper Turbo 和 Hy-MT2")
     parser.add_argument("--device", choices=("cpu", "cuda"))
     parser.add_argument("--llama-server", type=Path,
-                        default=LOCAL_MODELS.parent / "llama-vulkan" / "llama-server.exe")
+                        default=LOCAL_MODELS / "llama-vulkan" / "llama-server.exe")
     parser.add_argument("--quality-model", type=Path,
                         default=LOCAL_MODELS / "Hy-MT2-1.8B-Q4_K_M.gguf")
     args = parser.parse_args()

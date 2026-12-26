@@ -5,6 +5,7 @@
 /models/
 /recordings/
 /runtime/
+/启动双语课堂.lnk
 *.sqlite3
 *.sqlite3-*
 *.db

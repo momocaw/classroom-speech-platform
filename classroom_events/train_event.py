@@ -1,4 +1,4 @@
-"""训练入口预留：当前只校验数据，不执行模型训练。"""
+"""Train the classroom classifier or validate an external JSONL corpus."""
 import argparse
 import json
 from collections import Counter
@@ -30,11 +30,15 @@ def validate_dataset(path: Path) -> dict[str, int]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="训练数据校验；模型训练待实现")
-    parser.add_argument("dataset", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", type=Path, nargs="?")
     args = parser.parse_args()
-    print(json.dumps({"mode": "validate_only", "counts": validate_dataset(args.dataset),
-                      "training_implemented": False}, ensure_ascii=False, indent=2))
+    if args.dataset:
+        result = {"mode": "validate_only", "counts": validate_dataset(args.dataset)}
+    else:
+        from .classifier import evaluate
+        result = evaluate()
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

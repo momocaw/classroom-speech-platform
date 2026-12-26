@@ -6,6 +6,7 @@ import re
 import sys
 from pathlib import Path
 
+import project_cache  # noqa: F401  Set process-local paths before loading dependencies.
 import av
 import numpy as np
 import torch
@@ -120,16 +121,16 @@ class WhisperASR:
 
     def transcribe_samples(
         self, audio: np.ndarray, sample_rate: int, language: str | None = None,
-        num_beams: int = 1,
+        num_beams: int = 1, *, live: bool = False,
     ) -> dict:
         """Transcribe mono float32 samples without writing a temporary audio file."""
         if sample_rate != SAMPLE_RATE:
             audio = resample_poly(audio, SAMPLE_RATE, sample_rate)
-        return self._transcribe(audio, language, num_beams=num_beams)
+        return self._transcribe(audio, language, num_beams=num_beams, live=live)
 
     def _transcribe(
         self, audio: np.ndarray, language: str | None, *,
-        retry: bool = False, num_beams: int = 1,
+        retry: bool = False, num_beams: int = 1, live: bool = False,
     ) -> dict:
         duration = len(audio) / SAMPLE_RATE
         output = {"duration_s": duration, "device": self.device, "text": "", "segments": []}
@@ -140,6 +141,10 @@ class WhisperASR:
             end = min(begin + width, len(audio))
             chunk_audio = audio[begin:end]
             voiced = speech_frames(chunk_audio)
+            if live:
+                speech = np.flatnonzero(voiced)
+                last = (speech[-1] + 1) * VAD_FRAME_SECONDS if len(speech) else 0
+                output["silence_s"] = max(0., len(chunk_audio) / SAMPLE_RATE - float(last))
             if np.count_nonzero(voiced) < 3:
                 continue
             features = self.processor.feature_extractor(

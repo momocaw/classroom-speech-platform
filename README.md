@@ -1,5 +1,36 @@
 # 面向国际学院课堂的双语语音理解及学习管理平台
 
+## 本机专项模型与工科课堂
+
+在已配置的 Python 环境中运行 `python classroom_gui.py`。默认使用通用多语种模型。任意授课语言下都可以打开 **识别模型**。选择印度英语专项模型会自动切到英语，选择简体中文或中英混合会切回通用模型。系统不推断讲师身份。
+
+录音时可随时切换模型。加载期间录音继续，模型就绪后用于后续实时字幕。停止时按当时的设置重新识别整段录音。文件转写开始后更改的设置将在下次转写时生效，点击 **开始转写** 即可用新模型重做。
+
+点击 **启动设置** 可以查看下次启动与当前选择。选择 **将当前选择设为启动默认值** 才会把授课语言、识别模型和翻译模型写入本机 `data/classroom-settings.json`。选择 **清除已保存的启动设置** 会删除这个文件，当前选择保持不变。
+
+- **模型对照** 读取本机实验结果，可按错误减少或增加筛选，回听 NPTEL 片段，或载入工作台重新识别。两个专项模型在这批印度英语样本上有改善，在两门 MIT 公开课的合计错误数都较高。专项模型的英文标点和大小写可能较少。
+- **工科示例** 是本机合成的练习录音。转写后在 **术语与重点** 按专业筛选或搜索，双击回听原片段。术语译名来自词表。英文重点分类使用 360 条原标注和 180 条专业样句，辅以课堂提示词。重点标签和日程线索都需核对。普通课程可用 Hy-MT2 翻译，也可在双语字幕选择 OPUS-MT 工科版对照。
+- **导出结果** 保存当前版本的 SRT 或 JSON，未翻译时导出原文。SRT 避开相邻音频窗口的交叠，JSON 保留回听范围。登录后，学习数据菜单可备份和恢复卡片与日程，不含账号、录音或字幕。应用运行且已登录时显示未来 48 小时内的已确认事务，以及今明两天的全天事务。只有工科合成示例会预填当天北京时间 09:00 作为模拟上课时间。
+
+### 重建专项模型
+
+先完成默认模型下载并安装 CUDA 版 PyTorch。下列命令用于**新环境**，不覆盖已有专项权重。生成合成语音需要 Windows SAPI 的两种英文桌面语音，当前使用 David 训练、Zira 测试。只做文本实验可省略 `--speech` 和语音模型训练。原始数据与训练产物只保存在本机。
+
+```powershell
+python project_cache.py -m pip install pywin32
+python prepare_demo.py
+python -m academic.prepare --speech
+python prepare_indian_english_data.py
+python train_accent.py
+python train_accent.py --name india-stem --courses
+python -m academic.focus
+python train_correction.py
+python -m classroom_events.train_event
+python -u -m classroom_translation.train_translation --model-dir models/opus-mt-en-zh --device cuda --train classroom_translation/data/train.jsonl --train classroom_translation/data/open-course-train.jsonl --train classroom_translation/data/technical-train.jsonl --train data/academic/train.jsonl --eval data/academic/test.jsonl --output models/academic-opus --previous-adapter models/classroom_adapter.safetensors --batch-size 8 --steps 320 --learning-rate 0.00015
+```
+
+把 [公开课复测步骤](VALIDATION.md) 中的 math、econ 视频与字幕按原文件名放入 `data/ocw/`，再运行 `python -m academic.benchmark`。脚本按字幕边界取每门课约第 60 至 204 秒的 12 段，另检查 60 句新合成语音。专业术语已在训练中出现，测试用另一种声音和新例句。翻译训练日志里的 `reference_zh` 对这批测试是术语参考，词面命中只统计指定译名。NPTEL 沿用历史测试集，按源视频隔离，不能保证讲师隔离。请勿把合成语音成绩当成真人课堂准确率。
+
 《Python程序设计》课程第 12 组项目。当前原型支持在 Windows 上录制课堂音频、保存 WAV，并通过本地 Whisper Small 生成带时间戳的转写。语言模式包括英语、简体中文和中英混合。录音时提供滚动字幕，停止后根据完整录音生成最终稿。
 
 五人合并版统一从 `classroom_gui.py` 启动。首次运行请先按[本地运行](#本地运行)和[离线模型](#离线模型)配置环境。各成员的代码位置、复测命令和限制见[全组验收记录](TEAM_INTEGRATION.md)。
@@ -29,7 +60,15 @@ python classroom_gui.py
 
 ## 双语字幕联调
 
-运行入口为 `classroom_gui.py`。在主窗口打开英语录音，选择英语并点击 **开始转写**。完成后进入 **双语字幕**，选择本地模型，点击 **生成双语字幕**。点击字幕行或按回车可回听原片段。录音期间只显示实时转写，翻译使用停止后生成的最终稿。
+运行入口为 `classroom_gui.py`。在主窗口打开英语录音，选择英语并点击 **开始转写**。完成后进入 **双语字幕**，选择本地模型，点击 **生成双语字幕**。点击字幕行或按回车可回听原片段。
+
+录音中点击 **双语字幕 · 实时**，会在本机用 OPUS-MT 将英语译成中文，优先使用已安装的工科适配权重。正在说的英文先单独显示，成句后在下方显示一行中文。模型缺少标点时，系统结合停顿、分句提示词和词数断句，连续长句通常在 24 个词以内分段。已显示的英中句对会固定保留。**课堂原文 · 实时** 仍可根据后文补正。切回原文仍会继续翻译。中文原话直接保留。停止后清空临时译文，可根据完整转写重新生成正式字幕。缺少 OPUS-MT 时，录音与原文转写仍可用。
+
+### 本地缓存
+
+上位机、模型训练和测试进程使用项目根目录下的 `.cache/`，涵盖临时录音、模型库、编译和绘图库缓存。项目移动后路径随之更新。模型权重保存在 `models/`，用户录音保存在 `recordings/`。环境变量仅在当前进程及其子进程生效，系统环境和已有的共享缓存保持原样。
+
+安装依赖时可用 `python project_cache.py -m pip install -r requirements.txt`，让 pip 缓存和安装临时文件也留在项目目录。直接运行 `python project_cache.py` 可查看缓存根目录。
 
 登录后，系统按账号把原始转写和译文保存在 `data/classroom.sqlite3`。用同一账号重新打开未变动的原文件，可以恢复最新修订与字幕。文件路径、大小或修改时间变动后需重新转写。访客的翻译只在当前会话保留。
 
@@ -64,8 +103,8 @@ python classroom_gui.py
 在已激活项目环境的根目录执行。下列命令安装测试依赖，运行全组自动化测试，再用默认下载的 OPUS-MT 课程版做桌面联调。脚本使用临时账号，模拟模型缺失和恢复，检查字幕、静音回听、知识卡、日程候选及再次打开时的译文复用。已安装完整模型且有可用 GPU 时可将最后的 `opus-cpu` 改为 `opus-gpu hy-gpu`。
 
 ```powershell
-python -m pip install -r requirements-test.txt
-python -m pytest -q tests
+python project_cache.py -m pip install -r requirements-test.txt
+python project_cache.py -m pytest -q tests
 python verify_subtitles.py .\classroom_translation\data\mit6006-dfs-demo.wav --workflow --modes opus-cpu
 ```
 
@@ -75,15 +114,15 @@ python verify_subtitles.py .\classroom_translation\data\mit6006-dfs-demo.wav --w
 
 ```powershell
 py -3.13 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install 'torch==2.9.1'
-& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe project_cache.py -m pip install 'torch==2.9.1'
+& .\.venv\Scripts\python.exe project_cache.py -m pip install -r requirements.txt
 & .\.venv\Scripts\python.exe .\download_models.py
 & .\.venv\Scripts\python.exe .\classroom_gui.py
 ```
 
 已有项目环境时，可直接用该环境的 Python 运行 `classroom_gui.py`。模型下载完成后，录音与转写可离线运行。程序会自动选择可用的 CUDA 或 CPU。
 
-选择录音输入和语言模式后，点击 **开始录音**。录音可以在窗口最小化时继续。点击 **停止并保存** 后，音频保存在 `recordings/`，最终转写显示在窗口中。也可以通过 **打开音频** 转写已有文件。
+选择录音输入和语言模式后，点击 **开始录音并实时转写**。直接说话时请选择麦克风，虚拟声卡只接收路由到它的音频。窗口最小化后录音继续。点击 **停止并保存** 后，音频保存在 `recordings/`，最终转写显示在窗口中。也可以通过 **打开音频** 转写已有文件。
 
 命令行也支持转写，`--language` 可取 `en`、`zh` 或 `mixed`。
 
@@ -91,7 +130,9 @@ py -3.13 -m venv .venv
 & .\.venv\Scripts\python.exe .\whisper_asr.py .\your-audio.wav --language mixed
 ```
 
-实时字幕每秒提交一次更新，当前句会随新语音补全或修订，句末或明显停顿后换行。录音预览采用贪心解码，停止后最终转写采用 3-beam 解码。最终转写按 15 秒音频块保留来源时间范围，时间范围是块级定位，不是词级强制对齐。完成最终转写后，点击 **生成知识卡** 查看重点原文摘录和判断依据。点击卡片中的时间范围，可回听对应录音片段。同一转写版本中正文相同的摘录共享一张卡，保留各次出现的证据。
+实时字幕每秒提交一次更新，取最近 6 秒的语音结合后文重新识别。原文用浅黄色标出改词。原文和双语字幕可以分别上下滚动。上滑时暂停自动跟随，滚到底部或点击 **回到最新** 即可恢复。
+
+预览在 CUDA 上用 2 束搜索，CPU 上用贪心解码。预览时间为估算值，停止后用 3 束搜索重新识别整段录音，按 15 秒音频块定位。完成最终转写后，点击 **生成知识卡** 查看重点原文摘录和判断依据。点击卡片中的时间范围可回听对应录音片段。同一转写版本中正文相同的摘录共享一张卡，保留各次出现的证据。
 
 知识卡结合提示词与分类模型筛选重点。中文和英文分别使用 36 条和 360 条标注，以 TF-IDF 表示词语特征，再用逻辑回归分类。访客生成的卡片只在当前会话中查看。
 

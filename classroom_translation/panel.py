@@ -4,11 +4,11 @@ from PySide6.QtCore import QThread, QTimer, QUrl, Signal, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
-    QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
+    QComboBox, QHBoxLayout, QLabel, QPushButton, QStackedLayout, QVBoxLayout, QWidget,
 )
 
 from .integration import (
-    ADAPTER, cache_key, hy_ready, review_reason, translate_rows, translation_failure,
+    ADAPTER, STEM_ADAPTER, cache_key, hy_ready, review_reason, translate_rows, translation_failure,
 )
 from .subtitle_view import SubtitleView, format_time
 
@@ -47,6 +47,9 @@ class SubtitlePanel(QWidget):
         name = "OPUS-MT 课程版" if ADAPTER.is_file() else "OPUS-MT 基础版"
         self.mode.addItem(f"{name} · GPU", "opus-gpu")
         self.mode.addItem(f"{name} · CPU", "opus-cpu")
+        if STEM_ADAPTER.is_file():
+            self.mode.addItem("OPUS-MT 工科版 · GPU", "stem-gpu")
+            self.mode.addItem("OPUS-MT 工科版 · CPU", "stem-cpu")
         if not hy_ready():
             self.mode.setCurrentIndex(3)
         self.start = QPushButton("生成双语字幕", objectName="record")
@@ -84,7 +87,10 @@ class SubtitlePanel(QWidget):
         bar.addStretch()
         bar.addWidget(self.position, 1)
         bar.addWidget(self.pause)
-        layout = QVBoxLayout(self)
+        self.pages = QStackedLayout(self)
+        self.final_page = QWidget()
+        self.pages.addWidget(self.final_page)
+        layout = QVBoxLayout(self.final_page)
         layout.addLayout(bar)
         summary = QHBoxLayout()
         summary.addWidget(self.message, 1)

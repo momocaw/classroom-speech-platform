@@ -1,0 +1,3 @@
+# Optional tests and study visualizations, on top of the desktop environment.
+pytest>=8,<10
+matplotlib>=3.8,<4

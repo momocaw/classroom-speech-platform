@@ -8,6 +8,7 @@ import string
 import time
 from pathlib import Path
 
+import project_cache  # noqa: F401  Set process-local paths before loading dependencies.
 import numpy as np
 import torch
 
